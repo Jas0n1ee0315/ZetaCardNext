@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.os.ParcelFileDescriptor;
 import io.github.hxfuxyy.zetacard.core.CardIds;
 import io.github.hxfuxyy.zetacard.core.LogSanitizer;
+import io.github.hxfuxyy.zetacard.core.TileColors;
 import io.github.hxfuxyy.zetacard.logging.DiagnosticsLog;
 import io.github.libxposed.service.XposedService;
 import java.io.File;
@@ -15,11 +16,45 @@ public final class ArtSync {
     private static final String REMOTE_PREFERENCES = "art";
     private static final String REMOTE_PREFIX = "art_";
     public static final String CAPTION_PREFIX = "caption.";
+    /** [ZetaCardNext] 交通卡磚塊底色（不透明 ARGB int）；沒有設定時不存在 */
+    public static final String TILE_COLOR_PREFIX = "tile_color.";
 
     private ArtSync() { }
 
     public static synchronized boolean sync(XposedService service, Context context, String id) {
         if (service == null || !CardIds.isValid(id)) return false;
+        boolean colors = syncTileColor(service, context, id);
+        return syncArtwork(service, context, id) && colors;
+    }
+
+    /** [ZetaCardNext] 把交通卡底色寫入 LSPosed 遠端設定；未設定時移除 */
+    public static synchronized boolean syncTileColor(XposedService service, Context context, String id) {
+        if (service == null || !CardIds.isValid(id)) return false;
+        int color = ArtStore.tileColor(context, id);
+        try {
+            SharedPreferences remote = service.getRemotePreferences(REMOTE_PREFERENCES);
+            String key = TILE_COLOR_PREFIX + id;
+            if (remote.getInt(key, TileColors.NONE) == color && (color != TileColors.NONE || !remote.contains(key))) {
+                ArtStore.setSyncedTileColor(context, id, color);
+                return true;
+            }
+            SharedPreferences.Editor editor = remote.edit();
+            if (color == TileColors.NONE) editor.remove(key);
+            else editor.putInt(key, color);
+            boolean saved = editor.commit();
+            if (saved) {
+                ArtStore.setSyncedTileColor(context, id, color);
+                DiagnosticsLog.info(context, "Tile color synced to LSPosed: " + CardIds.shortId(id) + " " +
+                        (color == TileColors.NONE ? "original" : TileColors.format(color)));
+            }
+            return saved;
+        } catch (Exception error) {
+            DiagnosticsLog.warning(context, "Tile color sync failed: " + LogSanitizer.describe(error));
+            return false;
+        }
+    }
+
+    private static boolean syncArtwork(XposedService service, Context context, String id) {
         File image = ArtStore.artFile(context, id);
         try {
             SharedPreferences remote = service.getRemotePreferences(REMOTE_PREFERENCES);
@@ -63,6 +98,21 @@ public final class ArtSync {
         }
     }
 
+    private static void syncAllTileColors(XposedService service, Context context) {
+        for (String id : ArtStore.ids(context)) syncTileColor(service, context, id);
+        try {
+            for (String key : service.getRemotePreferences(REMOTE_PREFERENCES).getAll().keySet()) {
+                if (!key.startsWith(TILE_COLOR_PREFIX)) continue;
+                String id = key.substring(TILE_COLOR_PREFIX.length());
+                if (CardIds.isValid(id) && !ArtStore.ids(context).contains(id)) {
+                    service.getRemotePreferences(REMOTE_PREFERENCES).edit().remove(key).commit();
+                }
+            }
+        } catch (Exception error) {
+            DiagnosticsLog.warning(context, "Could not clean old tile colors: " + LogSanitizer.describe(error));
+        }
+    }
+
     private static boolean isCurrent(XposedService service, Context context, String id, File image) {
         try {
             SharedPreferences remote = service.getRemotePreferences(REMOTE_PREFERENCES);
@@ -76,6 +126,7 @@ public final class ArtSync {
     }
 
     public static void syncAll(XposedService service, Context context) {
+        syncAllTileColors(service, context);
         File[] files = ArtStore.artDirectory(context).listFiles();
         if (files != null) {
             for (File file : files) {

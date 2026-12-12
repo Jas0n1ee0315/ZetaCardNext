@@ -1,6 +1,7 @@
 package io.github.hxfuxyy.zetacard.core
 
-data class BackupCard(val id: String, val name: String, val caption: Boolean)
+/** [ZetaCardNext] tileColor：交通卡磚塊底色（不透明 ARGB），未設定為 [TileColors.NONE] */
+data class BackupCard(val id: String, val name: String, val caption: Boolean, val tileColor: Int = TileColors.NONE)
 
 object BackupManifest {
     const val MANIFEST_ENTRY = "zetacard-backup.tsv"
@@ -17,7 +18,8 @@ object BackupManifest {
             if (!CardIds.isValid(card.id)) continue
             append(card.id).append('\t')
                 .append(CardLabels.forUserInput(card.name)).append('\t')
-                .append(if (card.caption) '1' else '0').append('\n')
+                .append(if (card.caption) '1' else '0').append('\t')
+                .append(TileColors.format(card.tileColor)).append('\n')
         }
     }
 
@@ -30,7 +32,7 @@ object BackupManifest {
             val id = parts[0].trim()
             if (!CardIds.isValid(id) || cards.containsKey(id)) continue
             val name = CardLabels.forUserInput(parts.getOrNull(1).orEmpty()).ifEmpty { CardLabels.DEFAULT }
-            cards[id] = BackupCard(id, name, parts.getOrNull(2)?.trim() == "1")
+            cards[id] = BackupCard(id, name, parts.getOrNull(2)?.trim() == "1", TileColors.parse(parts.getOrNull(3)))
         }
         return cards.values.toList()
     }

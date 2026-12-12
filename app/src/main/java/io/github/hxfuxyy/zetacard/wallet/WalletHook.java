@@ -21,6 +21,8 @@ import io.github.hxfuxyy.zetacard.core.CardIds;
 import io.github.hxfuxyy.zetacard.core.CardLabels;
 import io.github.hxfuxyy.zetacard.core.CardRegistry;
 import io.github.hxfuxyy.zetacard.core.LogSanitizer;
+import io.github.hxfuxyy.zetacard.core.ResourceCards;
+import io.github.hxfuxyy.zetacard.core.TileColors;
 import io.github.hxfuxyy.zetacard.data.ArtSync;
 import io.github.hxfuxyy.zetacard.image.CaptionRenderer;
 import io.github.libxposed.api.XposedInterface;
@@ -66,6 +68,10 @@ public final class WalletHook extends XposedModule {
     private final Map<Drawable, String> cardIds = Collections.synchronizedMap(new WeakHashMap<>());
     private final Set<String> capturedStock = ConcurrentHashMap.newKeySet();
     private final Set<String> composeCardUrls = ConcurrentHashMap.newKeySet();
+    /** 資源編號 → 卡面資源名稱（不是卡面時為空字串），避免每次繪製都查詢 Resources */
+    private final Map<Integer, String> resourceNames = new ConcurrentHashMap<>();
+    /** 已 hook 建構子的交通卡磚塊類別 */
+    private final Set<Class<?>> tileHooked = ConcurrentHashMap.newKeySet();
     private final Set<String> loggedOnce = ConcurrentHashMap.newKeySet();
     private final Map<String, Long> failedArt = new ConcurrentHashMap<>();
     private final Map<String, CardRegistry.Entry> discovered = new LinkedHashMap<>();
@@ -366,8 +372,9 @@ public final class WalletHook extends XposedModule {
             if (installDiscoveryHook(context, entry.getKey(), entry.getValue())) installedHooks++;
         }
         for (Map.Entry<Method, List<ComposeLayoutFinder.Layout>> entry : byRenderer.entrySet()) {
-            if (installRendererHook(entry.getKey(), entry.getValue())) installedHooks++;
+            if (installRendererHook(context, entry.getKey(), entry.getValue())) installedHooks++;
         }
+        for (ComposeLayoutFinder.Layout layout : layouts) installTileHooks(context, layout);
         composeInstalled = installedHooks > 0;
         event("Compose card hooks installed: " + byConstructor.size() + " card state(s), " + byRenderer.size() +
                 " renderer(s) from " + layouts.size() + " equal layout(s)");
@@ -408,6 +415,12 @@ public final class WalletHook extends XposedModule {
                                         discoverComposeCard(context, (String) layout.url.get(art));
                                         break;
                                     }
+                                    Integer resource = layout.resourceOf(art);
+                                    String resourceSource = resourceCardSource(context, resource);
+                                    if (resourceSource != null) {
+                                        discoverResourceCard(context, resourceSource, resource);
+                                        break;
+                                    }
                                 }
                             } catch (Throwable error) {
                                 warn("compose-discover", "Compose card discovery skipped", error);
@@ -424,7 +437,7 @@ public final class WalletHook extends XposedModule {
         }
     }
 
-    private boolean installRendererHook(Method renderer, List<ComposeLayoutFinder.Layout> layouts) {
+    private boolean installRendererHook(Context context, Method renderer, List<ComposeLayoutFinder.Layout> layouts) {
         try {
             hook(renderer).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                     .setId("zetacard-compose-art-" + renderer.toGenericString().hashCode())
@@ -435,8 +448,14 @@ public final class WalletHook extends XposedModule {
                                 event("Artwork renderer model: " + (art == null ? "none" : art.getClass().getName()));
                             }
                             for (ComposeLayoutFinder.Layout layout : layouts) {
-                                if (!layout.urlModel.isInstance(art)) continue;
-                                String source = (String) layout.url.get(art);
+                                String source;
+                                if (layout.urlModel.isInstance(art)) {
+                                    source = (String) layout.url.get(art);
+                                } else {
+                                    // [ZetaCardNext] 交通卡等內建資源卡面
+                                    source = resourceCardSource(context, layout.resourceOf(art));
+                                    if (source == null) continue;
+                                }
                                 if (source == null || !composeCardUrls.contains(source)) break;
                                 String id = CardIds.fromSource(source);
                                 Bitmap bitmap = loadArt(id);
@@ -469,6 +488,155 @@ public final class WalletHook extends XposedModule {
                 warn("heartbeat", "Card heartbeat skipped", error);
             }
         });
+    }
+
+    /**
+     * [ZetaCardNext] 若資源編號是卡面圖片（例如 {@code suica_card_art}），回傳其來源字串，否則回傳 null。
+     */
+    private String resourceCardSource(Context context, Integer resource) {
+        if (resource == null || resource == 0) return null;
+        String name = resourceNames.computeIfAbsent(resource, id -> {
+            try {
+                String entry = context.getResources().getResourceEntryName(id);
+                return ResourceCards.isCardArt(entry) ? entry : "";
+            } catch (Throwable ignored) {
+                return "";
+            }
+        });
+        return name.isEmpty() ? null : ResourceCards.source(name);
+    }
+
+    /**
+     * [ZetaCardNext] 登記卡面為內建資源的卡片（日本交通卡），並把原始卡面畫成 PNG 供 App 預覽。
+     * 卡片清單的 stockUrl 欄位存放資源來源字串，App 無法下載時會改讀 Wallet 寫出的 stock 檔。
+     */
+    private void discoverResourceCard(Context context, String source, int resource) {
+        heartbeat(context);
+        composeCardUrls.add(source);
+        String id = CardIds.fromSource(source);
+        String name = source.substring(ResourceCards.SOURCE_PREFIX.length());
+        if (loggedOnce.add("card:" + id)) Log.i(TAG, "Resource card discovered: " + name + " " + CardIds.shortId(id));
+        recordCard(context, id, ResourceCards.label(name), source);
+        if (!capturedStock.add(id)) return;
+        storage.execute(() -> {
+            try {
+                Drawable drawable = context.getDrawable(resource);
+                int width = drawable == null ? 0 : drawable.getIntrinsicWidth();
+                int height = drawable == null ? 0 : drawable.getIntrinsicHeight();
+                if (width <= 0 || height <= 0) {
+                    width = STOCK_WIDTH;
+                    height = STOCK_HEIGHT;
+                }
+                float scale = Math.min(1f, 1400f / Math.max(width, height));
+                width = Math.max(1, Math.round(width * scale));
+                height = Math.max(1, Math.round(height * scale));
+                Bitmap stock = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                try {
+                    if (drawable != null) {
+                        drawable.setBounds(0, 0, width, height);
+                        drawable.draw(new Canvas(stock));
+                    }
+                    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                    stock.compress(Bitmap.CompressFormat.PNG, 100, bytes);
+                    writeStock(context, id, bytes.toByteArray());
+                } finally {
+                    stock.recycle();
+                }
+            } catch (Throwable error) {
+                capturedStock.remove(id);
+                warn("stock", "Resource card preview skipped", error);
+            }
+        });
+    }
+
+    /**
+     * [ZetaCardNext] 交通卡磚塊底色。
+     *
+     * <p>Hook 掃描找到的磚塊類別（26.48 的 {@code Balance}）所有建構子：建構完成後若卡片是內建資源卡面（交通卡），
+     * 先記下原始底色供 App 顯示，再把底色欄位換成使用者在 App 選的顏色（以 Compose 顏色模型包裝）。
+     */
+    private void installTileHooks(Context context, ComposeLayoutFinder.Layout layout) {
+        if (layout.colorConstructor == null || layout.colorType == null || layout.tiles.isEmpty() || layout.resourceModel == null) {
+            return;
+        }
+        Method resolve = colorResolver(layout.colorType);
+        Class<?> stateType = layout.cardArt.getDeclaringClass();
+        int hooked = 0;
+        for (Class<?> tile : layout.tiles) {
+            if (!tileHooked.add(tile)) continue;
+            try {
+                Field stateField = layout.tileField(tile, stateType);
+                Field colorField = layout.tileField(tile, layout.colorType);
+                if (stateField == null || colorField == null) continue;
+                stateField.setAccessible(true);
+                colorField.setAccessible(true);
+                int index = 0;
+                for (java.lang.reflect.Constructor<?> constructor : tile.getDeclaredConstructors()) {
+                    hook(constructor).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                            .setId("zetacard-tile-color-" + tile.getName() + "-" + index++)
+                            .intercept(chain -> {
+                                Object result = chain.proceed();
+                                try {
+                                    recolorTile(context, layout, chain.getThisObject(), stateField, colorField, resolve);
+                                } catch (Throwable error) {
+                                    warn("tile-color", "Transit tile color skipped", error);
+                                }
+                                return result;
+                            });
+                }
+                hooked++;
+            } catch (Throwable error) {
+                warn("tile-hook", "Transit tile color hook unavailable", error);
+            }
+        }
+        if (hooked > 0) event("Transit tile color hooks installed on " + hooked + " class(es)");
+    }
+
+    /** 顏色型別中 {@code (Context) → long} 的方法：解析出 Compose 顏色 */
+    private static Method colorResolver(Class<?> colorType) {
+        for (Method method : colorType.getDeclaredMethods()) {
+            Class<?>[] p = method.getParameterTypes();
+            if (!Modifier.isStatic(method.getModifiers()) && method.getReturnType() == Long.TYPE &&
+                    p.length == 1 && p[0] == Context.class) {
+                method.setAccessible(true);
+                return method;
+            }
+        }
+        return null;
+    }
+
+    private void recolorTile(Context context, ComposeLayoutFinder.Layout layout, Object tile, Field stateField,
+            Field colorField, Method resolve) throws Exception {
+        Object state = stateField.get(tile);
+        if (state == null || !layout.cardArt.getDeclaringClass().isInstance(state)) return;
+        String source = resourceCardSource(context, layout.resourceOf(layout.cardArt.get(state)));
+        if (source == null) return;
+        String id = CardIds.fromSource(source);
+        int custom = customTileColor(id);
+        Object original = colorField.get(tile);
+        // Wallet 以 copy() 複製磚塊時會帶入已替換的顏色，所以只記錄與自訂色不同、且不是我們建立的顏色模型
+        if (original != null && resolve != null && !layout.colorConstructor.getDeclaringClass().isInstance(original)) {
+            int argb = TileColors.fromCompose((long) resolve.invoke(original, context));
+            if (argb != TileColors.NONE && argb != custom && loggedOnce.add("tile-original:" + id + ":" + argb)) {
+                String name = source.substring(ResourceCards.SOURCE_PREFIX.length());
+                recordCard(context, id, ResourceCards.label(name), source, argb);
+            }
+        }
+        if (custom == TileColors.NONE) return;
+        colorField.set(tile, layout.colorConstructor.newInstance(TileColors.toCompose(custom)));
+        if (loggedOnce.add("tile-custom:" + id + ":" + custom)) {
+            event("Custom tile color active: " + CardIds.shortId(id) + " " + TileColors.format(custom));
+        }
+    }
+
+    /** App 透過 LSPosed 同步過來的交通卡底色；沒有設定時回傳 {@link TileColors#NONE} */
+    private int customTileColor(String id) {
+        try {
+            return TileColors.opaque(getRemotePreferences("art").getInt(ArtSync.TILE_COLOR_PREFIX + id, TileColors.NONE));
+        } catch (Throwable error) {
+            warn("tile-color-pref", "Transit tile color setting unavailable", error);
+            return TileColors.NONE;
+        }
     }
 
     private void discoverComposeCard(Context context, String source) {
@@ -580,10 +748,20 @@ public final class WalletHook extends XposedModule {
     }
 
     private void recordCard(Context context, String id, String label, String stockUrl) {
-        CardRegistry.Entry entry = new CardRegistry.Entry(id, CardLabels.stripControl(label), CardLabels.stripControl(stockUrl));
+        recordCard(context, id, label, stockUrl, TileColors.NONE);
+    }
+
+    /**
+     * @param tileColor [ZetaCardNext] 交通卡磚塊原始底色；{@link TileColors#NONE} 表示沿用先前記錄的值
+     */
+    private void recordCard(Context context, String id, String label, String stockUrl, int tileColor) {
         synchronized (discovered) {
             CardRegistry.Entry previous = discovered.get(id);
-            if (previous != null && previous.label.equals(entry.label) && previous.stockUrl.equals(entry.stockUrl)) return;
+            int color = tileColor != TileColors.NONE || previous == null ? tileColor : previous.tileColor;
+            CardRegistry.Entry entry = new CardRegistry.Entry(id, CardLabels.stripControl(label),
+                    CardLabels.stripControl(stockUrl), color);
+            if (previous != null && previous.label.equals(entry.label) && previous.stockUrl.equals(entry.stockUrl) &&
+                    previous.tileColor == entry.tileColor) return;
             discovered.put(id, entry);
             boolean scheduled = pendingRegistry != null;
             pendingRegistry = CardRegistry.format(discovered.values());

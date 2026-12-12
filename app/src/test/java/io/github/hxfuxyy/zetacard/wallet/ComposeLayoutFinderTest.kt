@@ -74,7 +74,87 @@ class ComposeLayoutFinderTest {
     @Test(expected = IllegalArgumentException::class)
     fun cacheFromOlderVersionsIsRejected() {
         val current = finder.find(walletClasses, 0).layout!!.encode()
-        finder.restore(javaClass.classLoader, current.removePrefix("v2|").substringBeforeLast('|') + "|11")
+        finder.restore(javaClass.classLoader, current.removePrefix("v4|").substringBeforeLast('|') + "|11")
+    }
+
+    @Test
+    fun findsUrlModelBehindAnAbstractLayer() {
+        val classes = walletClasses.filter { it != FakeWallet.UrlModel::class.java } +
+            FakeWallet.RemoteImageModel::class.java + FakeWallet.IndirectUrlModel::class.java
+        val result = finder.find(classes, 0)
+        assertEquals(ComposeLayoutFinder.Status.FOUND, result.status)
+        val layout = result.layout!!
+        assertEquals(FakeWallet.IndirectUrlModel::class.java, layout.urlModel)
+        assertEquals("url", layout.url.name)
+        assertEquals(FakeWallet.ImageModel::class.java, layout.imageModel())
+        val restored = finder.restore(javaClass.classLoader, layout.encode())
+        assertEquals(layout.encode(), restored.encode())
+    }
+
+    @Test
+    fun findsTheResourceArtworkModel() {
+        val result = finder.find(walletClasses + FakeWallet.ResourceModel::class.java, 0)
+        assertEquals(ComposeLayoutFinder.Status.FOUND, result.status)
+        val layout = result.layout!!
+        assertEquals(FakeWallet.ResourceModel::class.java, layout.resourceModel)
+        assertEquals(42, layout.resourceOf(FakeWallet.ResourceModel(42)))
+        assertNull(layout.resourceOf(FakeWallet.UrlModel("https://x", "d", 1)))
+        val restored = finder.restore(javaClass.classLoader, layout.encode())
+        assertEquals(layout.encode(), restored.encode())
+        assertEquals(layout.resourceId, restored.resourceId)
+    }
+
+    @Test
+    fun resourceModelIsOptional() {
+        val layout = finder.find(walletClasses, 0).layout!!
+        assertNull(layout.resourceModel)
+        assertNull(layout.resourceOf(FakeWallet.ResourceModel(42)))
+        assertEquals(layout.encode(), finder.restore(javaClass.classLoader, layout.encode()).encode())
+    }
+
+    private val tileClasses: List<Class<*>> = listOf(
+        FakeWallet.ColorModel::class.java,
+        FakeWallet.ComposeColor::class.java,
+        FakeWallet.ResourceColor::class.java,
+        FakeWallet.BalanceTile::class.java,
+    )
+
+    @Test
+    fun findsTileColorsFromTheCardState() {
+        val result = finder.find(walletClasses + tileClasses, 0)
+        assertEquals(ComposeLayoutFinder.Status.FOUND, result.status)
+        val layout = result.layout!!
+        assertEquals(FakeWallet.ColorModel::class.java, layout.colorType)
+        assertEquals(FakeWallet.ComposeColor::class.java, layout.colorConstructor!!.declaringClass)
+        assertEquals(listOf(FakeWallet.BalanceTile::class.java), layout.tiles)
+        assertEquals("backgroundColor", layout.tileField(FakeWallet.BalanceTile::class.java, layout.colorType!!)!!.name)
+        assertEquals("cardArt", layout.tileField(FakeWallet.BalanceTile::class.java, FakeWallet.CardState::class.java)!!.name)
+    }
+
+    @Test
+    fun tileColorsSurviveTheCache() {
+        val layout = finder.find(walletClasses + tileClasses, 0).layout!!
+        val restored = finder.restore(javaClass.classLoader, layout.encode())
+        assertEquals(layout.encode(), restored.encode())
+        assertEquals(layout.colorConstructor, restored.colorConstructor)
+        assertEquals(layout.tiles, restored.tiles)
+    }
+
+    @Test
+    fun tileColorsAreOptional() {
+        val layout = finder.find(walletClasses, 0).layout!!
+        assertNull(layout.colorType)
+        assertNull(layout.colorConstructor)
+        assertTrue(layout.tiles.isEmpty())
+        assertEquals(layout.encode(), finder.restore(javaClass.classLoader, layout.encode()).encode())
+    }
+
+    @Test
+    fun descendsFromFollowsTheWholeChain() {
+        assertTrue(ComposeLayoutFinder.descendsFrom(FakeWallet.IndirectUrlModel::class.java, FakeWallet.ImageModel::class.java))
+        assertTrue(ComposeLayoutFinder.descendsFrom(FakeWallet.UrlModel::class.java, FakeWallet.ImageModel::class.java))
+        assertFalse(ComposeLayoutFinder.descendsFrom(FakeWallet.Unrelated::class.java, FakeWallet.ImageModel::class.java))
+        assertFalse(ComposeLayoutFinder.descendsFrom(FakeWallet.ImageModel::class.java, FakeWallet.ImageModel::class.java))
     }
 
     @Test

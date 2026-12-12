@@ -12,11 +12,18 @@ public final class CardRegistry {
         public final String id;
         public final String label;
         public final String stockUrl;
+        /** [ZetaCardNext] 交通卡磚塊的原始底色（不透明 ARGB）；不是交通卡或未知時為 {@link TileColors#NONE} */
+        public final int tileColor;
 
         public Entry(String id, String label, String stockUrl) {
+            this(id, label, stockUrl, TileColors.NONE);
+        }
+
+        public Entry(String id, String label, String stockUrl, int tileColor) {
             this.id = id;
             this.label = label == null ? "" : label;
             this.stockUrl = stockUrl == null ? "" : stockUrl;
+            this.tileColor = TileColors.opaque(tileColor);
         }
     }
 
@@ -29,7 +36,8 @@ public final class CardRegistry {
             if (!CardIds.isValid(id)) continue;
             String label = parts.length > 1 ? CardLabels.forImport(parts[1]) : CardLabels.DEFAULT;
             String stockUrl = parts.length > 2 ? parts[2].trim() : "";
-            entries.add(new Entry(id, label, stockUrl));
+            int tileColor = parts.length > 3 ? TileColors.parse(parts[3]) : TileColors.NONE;
+            entries.add(new Entry(id, label, stockUrl, tileColor));
         }
         return entries;
     }
@@ -40,7 +48,8 @@ public final class CardRegistry {
             if (!CardIds.isValid(entry.id)) continue;
             out.append(entry.id).append('\t')
                     .append(field(entry.label)).append('\t')
-                    .append(field(entry.stockUrl)).append('\n');
+                    .append(field(entry.stockUrl)).append('\t')
+                    .append(TileColors.format(entry.tileColor)).append('\n');
         }
         return out.toString();
     }

@@ -156,4 +156,13 @@
     <string name="big_cards_enabled">تم تفعيل الشاشة الرئيسية بالبطاقات الكبيرة. افتح محفظة Google مجددًا لتطبيق التغيير.</string>
     <string name="big_cards_disabled">تم إيقاف الشاشة الرئيسية بالبطاقات الكبيرة. افتح محفظة Google مجددًا لتطبيق التغيير.</string>
     <string name="big_cards_failed">تعذّر تغيير نمط الشاشة الرئيسية. تأكد من اتصال خدمة LSPosed.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">لون الخلفية</string>
+    <string name="action_apply">تطبيق</string>
+    <string name="tile_color_title">لون بطاقة النقل</string>
+    <string name="tile_color_message">اختر لون الخلفية الذي يعرضه Google Wallet خلف %1$s.</string>
+    <string name="tile_color_original">اللون الأصلي</string>
+    <string name="tile_color_hex">لون سداسي عشري (#RRGGBB)</string>
+    <string name="tile_color_invalid">أدخل لونًا مثل #037515</string>
+    <string name="message_tile_color_applied">تم حفظ لون الخلفية وتطبيقه</string>
 </resources>

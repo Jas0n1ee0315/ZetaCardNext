@@ -146,4 +146,13 @@
     <string name="big_cards_enabled">Головну з великими картками увімкнено. Відкрийте Google Гаманець знову, щоб застосувати.</string>
     <string name="big_cards_disabled">Головну з великими картками вимкнено. Відкрийте Google Гаманець знову, щоб застосувати.</string>
     <string name="big_cards_failed">Не вдалося змінити стиль головного екрана. Перевірте, чи підключено службу LSPosed.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Колір фону</string>
+    <string name="action_apply">Застосувати</string>
+    <string name="tile_color_title">Колір транспортної картки</string>
+    <string name="tile_color_message">Виберіть колір фону, який Google Гаманець показує за %1$s.</string>
+    <string name="tile_color_original">Початковий колір</string>
+    <string name="tile_color_hex">HEX-код кольору (#RRGGBB)</string>
+    <string name="tile_color_invalid">Введіть колір, наприклад #037515</string>
+    <string name="message_tile_color_applied">Колір фону збережено й застосовано</string>
 </resources>

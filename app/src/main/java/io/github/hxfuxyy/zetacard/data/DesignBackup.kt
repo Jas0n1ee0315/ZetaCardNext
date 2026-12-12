@@ -9,6 +9,7 @@ import io.github.hxfuxyy.zetacard.core.BackupManifest
 import io.github.hxfuxyy.zetacard.core.CardLabels
 import io.github.hxfuxyy.zetacard.core.CardRegistry
 import io.github.hxfuxyy.zetacard.core.ImageLimits
+import io.github.hxfuxyy.zetacard.core.TileColors
 import java.io.File
 import java.io.IOException
 import java.util.zip.ZipEntry
@@ -20,7 +21,9 @@ object DesignBackup {
     @Synchronized
     fun export(context: Context, uri: Uri): BackupResult {
         val ids = ArtStore.ids(context)
-        val cards = ids.map { BackupCard(it, ArtStore.name(context, it), ArtStore.isCaptionEnabled(context, it)) }
+        val cards = ids.map {
+            BackupCard(it, ArtStore.name(context, it), ArtStore.isCaptionEnabled(context, it), ArtStore.tileColor(context, it))
+        }
         var designs = 0
         val output = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("Could not open the selected file")
         ZipOutputStream(output.buffered()).use { zip ->
@@ -59,6 +62,7 @@ object DesignBackup {
             for (card in all) {
                 ArtStore.setNameFromBackup(context, card.id, card.name)
                 ArtStore.setCaptionEnabled(context, card.id, card.caption)
+                if (card.tileColor != TileColors.NONE) ArtStore.setTileColor(context, card.id, card.tileColor)
             }
             return BackupResult(all.size, backup.art.size)
         } finally {

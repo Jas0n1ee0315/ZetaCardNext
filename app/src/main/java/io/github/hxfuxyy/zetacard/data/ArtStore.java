@@ -7,6 +7,8 @@ import io.github.hxfuxyy.zetacard.core.CardIds;
 import io.github.hxfuxyy.zetacard.core.CardLabels;
 import io.github.hxfuxyy.zetacard.core.CardRegistry;
 import io.github.hxfuxyy.zetacard.core.CaptionRules;
+import io.github.hxfuxyy.zetacard.core.ResourceCards;
+import io.github.hxfuxyy.zetacard.core.TileColors;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -25,6 +27,13 @@ public final class ArtStore {
     private static final String SYNCED_PREFIX = "synced.";
     private static final String CAPTION_PREFIX = "caption.";
     private static final String SYNCED_CAPTION_PREFIX = "synced_caption.";
+    /** [ZetaCardNext] 交通卡（卡面為 Wallet 內建資源）標記 */
+    private static final String TRANSIT_PREFIX = "transit.";
+    /** [ZetaCardNext] 交通卡磚塊原始底色（由 Wallet 回報） */
+    private static final String TILE_ORIGINAL_PREFIX = "tile_original.";
+    /** [ZetaCardNext] 使用者選的交通卡磚塊底色 */
+    private static final String TILE_COLOR_PREFIX = "tile_color.";
+    private static final String SYNCED_TILE_COLOR_PREFIX = "synced_tile_color.";
     private static final String ART_DIRECTORY = "art";
     private static final String STOCK_DIRECTORY = "stock";
 
@@ -66,6 +75,8 @@ public final class ArtStore {
             if (!CardIds.isValid(entry.id)) continue;
             if (known.add(entry.id)) added++;
             if (!preferences.contains(NAME_PREFIX + entry.id)) editor.putString(NAME_PREFIX + entry.id, entry.label);
+            if (ResourceCards.isSource(entry.stockUrl)) editor.putBoolean(TRANSIT_PREFIX + entry.id, true);
+            if (entry.tileColor != TileColors.NONE) editor.putInt(TILE_ORIGINAL_PREFIX + entry.id, entry.tileColor);
         }
         editor.putStringSet(KEY_IDS, known).apply();
         return added;
@@ -139,6 +150,43 @@ public final class ArtStore {
         if (current == null || current.trim().isEmpty() || CardLabels.DEFAULT.equals(current)) {
             prefs(context).edit().putString(NAME_PREFIX + id, clean).apply();
         }
+    }
+
+    /** [ZetaCardNext] 是否為交通卡（可更換磚塊底色） */
+    public static boolean isTransit(Context context, String id) {
+        return prefs(context).getBoolean(TRANSIT_PREFIX + id, false);
+    }
+
+    /** [ZetaCardNext] Wallet 回報的原始底色；尚未取得時為 {@link TileColors#NONE} */
+    public static int originalTileColor(Context context, String id) {
+        return prefs(context).getInt(TILE_ORIGINAL_PREFIX + id, TileColors.NONE);
+    }
+
+    /** [ZetaCardNext] 使用者選的底色；使用原始底色時為 {@link TileColors#NONE} */
+    public static int tileColor(Context context, String id) {
+        return TileColors.opaque(prefs(context).getInt(TILE_COLOR_PREFIX + id, TileColors.NONE));
+    }
+
+    /** [ZetaCardNext] 設定底色；傳入 {@link TileColors#NONE} 恢復原始底色 */
+    public static void setTileColor(Context context, String id, int color) {
+        requireValid(id);
+        int clean = TileColors.opaque(color);
+        SharedPreferences.Editor editor = prefs(context).edit();
+        if (clean == TileColors.NONE) editor.remove(TILE_COLOR_PREFIX + id);
+        else editor.putInt(TILE_COLOR_PREFIX + id, clean);
+        editor.apply();
+    }
+
+    public static int syncedTileColor(Context context, String id) {
+        return prefs(context).getInt(SYNCED_TILE_COLOR_PREFIX + id, TileColors.NONE);
+    }
+
+    public static void setSyncedTileColor(Context context, String id, int color) {
+        requireValid(id);
+        SharedPreferences.Editor editor = prefs(context).edit();
+        if (color == TileColors.NONE) editor.remove(SYNCED_TILE_COLOR_PREFIX + id);
+        else editor.putInt(SYNCED_TILE_COLOR_PREFIX + id, color);
+        editor.apply();
     }
 
     public static long lastAutoScan(Context context) {

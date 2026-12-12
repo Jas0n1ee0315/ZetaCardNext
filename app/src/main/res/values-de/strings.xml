@@ -136,4 +136,13 @@
     <string name="big_cards_enabled">Startseite mit großen Karten aktiviert. Öffne Google Wallet erneut, um sie zu übernehmen.</string>
     <string name="big_cards_disabled">Startseite mit großen Karten deaktiviert. Öffne Google Wallet erneut, um sie zu übernehmen.</string>
     <string name="big_cards_failed">Der Stil der Startseite konnte nicht geändert werden. Prüfe, ob der LSPosed-Dienst verbunden ist.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Kachelfarbe</string>
+    <string name="action_apply">Anwenden</string>
+    <string name="tile_color_title">Farbe der ÖPNV-Kachel</string>
+    <string name="tile_color_message">Wähle die Hintergrundfarbe, die Google Wallet hinter %1$s anzeigt.</string>
+    <string name="tile_color_original">Originalfarbe</string>
+    <string name="tile_color_hex">Hex-Farbe (#RRGGBB)</string>
+    <string name="tile_color_invalid">Gib eine Farbe wie #037515 ein</string>
+    <string name="message_tile_color_applied">Kachelfarbe gespeichert und angewendet</string>
 </resources>

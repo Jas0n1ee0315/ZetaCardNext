@@ -4,6 +4,21 @@ All notable changes to ZetaCard are documented in this file. The format is based
 
 ## [Unreleased]
 
+## [1.6.2-next] - ZetaCardNext
+
+### Added
+
+- Japanese transit cards (Suica, PASMO) can now get custom artwork. In Google Wallet 26.48 their artwork is a drawable bundled with Wallet (`suica_card_art`, `pasmo_card_art`) instead of an image URL. The module now finds Wallet's resource artwork model, registers any `*_card_art` drawable as a card under a stable `android.resource://` source, saves its original artwork as the preview and replaces it when Wallet draws it.
+- Transit cards get a **Tile color** button next to **Choose design**. It opens a color picker with the tile's original color, 16 preset colors and a hex field, and shows a preview of the tile. The chosen color replaces the background of the card's tile on the Wallet home screen, and the tile's bottom gradient follows it. The module finds Wallet's color model and the tile classes from the card state, records each transit tile's original color in the card list it shares with the app, and swaps the tile's background color when Wallet builds the tile. Tile colors are synced through LSPosed and included in backups (an optional fourth column; older backups still restore).
+
+### Fixed
+
+- Custom artwork did not appear in Google Wallet 26.48.1036750752. Wallet added an abstract class between the card image model and the URL image model, so the scan only accepted direct subclasses and reported `Compose card structure not resolved (NOT_FOUND)`. The scan now accepts URL models anywhere below the image model. The saved hook map format moved to `v4` (it now also stores the tile color classes), so Wallet is rescanned once after updating.
+
+### Changed
+
+- Google Wallet 26.48.1036750752 removed flag `45777533` and no longer switches the home screen on FeliCa devices, so the card carousel shows on every device. The **force big-card home** toggle installs no hook on this version and logs that the override is not needed, instead of reporting the version as unsupported.
+
 ## [1.6.1-next] - ZetaCardNext
 
 Merges ZetaCard 1.6 by hxfuxyy into ZetaCardNext.

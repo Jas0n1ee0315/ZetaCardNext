@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
             onCaption = viewModel::setCaption,
             onRename = viewModel::rename,
             onRestore = viewModel::restore,
+            onTileColor = viewModel::setTileColor,
             onRemoveLegacy = ::openLegacySettings,
             onExportBackup = ::exportBackup,
             onImportBackup = { backupImport.launch(BACKUP_TYPES) },

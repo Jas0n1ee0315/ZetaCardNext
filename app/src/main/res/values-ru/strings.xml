@@ -146,4 +146,13 @@
     <string name="big_cards_enabled">Главная с большими картами включена. Откройте Google Кошелёк снова, чтобы применить.</string>
     <string name="big_cards_disabled">Главная с большими картами выключена. Откройте Google Кошелёк снова, чтобы применить.</string>
     <string name="big_cards_failed">Не удалось изменить стиль главного экрана. Проверьте, что служба LSPosed подключена.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Цвет фона</string>
+    <string name="action_apply">Применить</string>
+    <string name="tile_color_title">Цвет транспортной карты</string>
+    <string name="tile_color_message">Выберите цвет фона, который Google Кошелёк показывает за %1$s.</string>
+    <string name="tile_color_original">Исходный цвет</string>
+    <string name="tile_color_hex">HEX-код цвета (#RRGGBB)</string>
+    <string name="tile_color_invalid">Введите цвет, например #037515</string>
+    <string name="message_tile_color_applied">Цвет фона сохранён и применён</string>
 </resources>
