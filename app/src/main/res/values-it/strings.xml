@@ -141,4 +141,13 @@
     <string name="big_cards_enabled">Home con carte grandi attivata. Riapri Google Wallet per applicarla.</string>
     <string name="big_cards_disabled">Home con carte grandi disattivata. Riapri Google Wallet per applicarla.</string>
     <string name="big_cards_failed">Impossibile cambiare lo stile della schermata Home. Verifica che il servizio LSPosed sia connesso.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Colore di sfondo</string>
+    <string name="action_apply">Applica</string>
+    <string name="tile_color_title">Colore della carta di trasporto</string>
+    <string name="tile_color_message">Scegli il colore di sfondo che Google Wallet mostra dietro %1$s.</string>
+    <string name="tile_color_original">Colore originale</string>
+    <string name="tile_color_hex">Colore esadecimale (#RRGGBB)</string>
+    <string name="tile_color_invalid">Inserisci un colore come #037515</string>
+    <string name="message_tile_color_applied">Colore di sfondo salvato e applicato</string>
 </resources>

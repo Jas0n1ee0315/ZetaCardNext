@@ -87,6 +87,7 @@ import io.github.hxfuxyy.zetacard.ui.components.CardEditor
 import io.github.hxfuxyy.zetacard.ui.components.DesignPickerSheet
 import io.github.hxfuxyy.zetacard.ui.components.LanguageDialog
 import io.github.hxfuxyy.zetacard.ui.components.LogsDialog
+import io.github.hxfuxyy.zetacard.ui.components.TileColorDialog
 import io.github.hxfuxyy.zetacard.ui.components.VersionBadge
 import io.github.hxfuxyy.zetacard.ui.components.ZetaCardFace
 import io.github.hxfuxyy.zetacard.ui.components.ZetaHero
@@ -105,6 +106,7 @@ data class CardsActions(
     val onCaption: (String, Boolean) -> Unit,
     val onRename: (String, String) -> Unit,
     val onRestore: (String) -> Unit,
+    val onTileColor: (String, Int) -> Unit,
     val onRemoveLegacy: () -> Unit,
     val onExportBackup: () -> Unit,
     val onImportBackup: () -> Unit,
@@ -127,6 +129,7 @@ fun CardsScreen(
     var renaming by remember { mutableStateOf<CardItem?>(null) }
     var restoring by remember { mutableStateOf<CardItem?>(null) }
     var picking by remember { mutableStateOf<CardItem?>(null) }
+    var coloring by remember { mutableStateOf<CardItem?>(null) }
     var preview by remember { mutableStateOf<Preview?>(null) }
     val pullState = rememberPullToRefreshState()
     val haptics = rememberHaptics()
@@ -205,6 +208,7 @@ fun CardsScreen(
                             onRestore = { restoring = card },
                             onCaptionChange = { actions.onCaption(card.id, it) },
                             onPreview = { title, file, revision, caption -> preview = Preview(title, file, revision, caption) },
+                            onChangeTileColor = { coloring = card },
                         )
                     }
                 }
@@ -226,6 +230,9 @@ fun CardsScreen(
             },
             loadThumbnail = actions.loadThumbnail,
         )
+    }
+    coloring?.let { card ->
+        TileColorDialog(card, onDismiss = { coloring = null }, onApply = { actions.onTileColor(card.id, it) })
     }
     renaming?.let { card -> RenameDialog(card, onDismiss = { renaming = null }, onSave = { actions.onRename(card.id, it) }) }
     restoring?.let { card ->

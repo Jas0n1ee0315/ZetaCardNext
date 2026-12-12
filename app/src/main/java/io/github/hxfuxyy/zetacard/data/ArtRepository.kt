@@ -7,6 +7,7 @@ import android.os.Build
 import io.github.hxfuxyy.zetacard.BuildConfig
 import io.github.hxfuxyy.zetacard.ZetaApplication
 import io.github.hxfuxyy.zetacard.core.CardIds
+import io.github.hxfuxyy.zetacard.core.TileColors
 import io.github.hxfuxyy.zetacard.image.ImageProcessor
 import io.github.hxfuxyy.zetacard.logging.DiagnosticsLog
 import io.github.hxfuxyy.zetacard.root.LegacyMigration
@@ -47,6 +48,9 @@ class ArtRepository(private val app: Application) {
                 captionEnabled = ArtStore.isCaptionEnabled(app, id),
                 caption = ArtStore.captionText(app, id),
                 syncedCaption = ArtStore.syncedCaption(app, id),
+                isTransit = ArtStore.isTransit(app, id),
+                tileColor = ArtStore.tileColor(app, id),
+                originalTileColor = ArtStore.originalTileColor(app, id),
             )
         }
     }
@@ -85,6 +89,13 @@ class ArtRepository(private val app: Application) {
     suspend fun setCaption(id: String, enabled: Boolean): Boolean = withContext(Dispatchers.IO) {
         ArtStore.setCaptionEnabled(app, id, enabled)
         if (ArtStore.artFile(app, id).isFile) applyToWallet(id) else true
+    }
+
+    /** [ZetaCardNext] 設定交通卡磚塊底色；[io.github.hxfuxyy.zetacard.core.TileColors.NONE] 恢復原始底色 */
+    suspend fun setTileColor(id: String, color: Int): Boolean = withContext(Dispatchers.IO) {
+        ArtStore.setTileColor(app, id, color)
+        DiagnosticsLog.info(app, "Tile color set: ${CardIds.shortId(id)} ${TileColors.format(color).ifEmpty { "original" }}")
+        applyToWallet(id)
     }
 
     suspend fun presetThumbnail(preset: Preset, width: Int): Bitmap = withContext(Dispatchers.IO) {
@@ -214,7 +225,13 @@ class ArtRepository(private val app: Application) {
                     else -> "original"
                 }
                 val preview = if (ArtStore.stockFile(app, id).isFile) "preview ok" else "no preview"
-                appendLine("- ${CardIds.shortId(id)}: $state, caption ${if (ArtStore.isCaptionEnabled(app, id)) "on" else "off"}, $preview")
+                val tile = if (ArtStore.isTransit(app, id)) {
+                    ", transit tile ${TileColors.format(ArtStore.tileColor(app, id)).ifEmpty { "original" }}"
+                } else {
+                    ""
+                }
+                val caption = if (ArtStore.isCaptionEnabled(app, id)) "on" else "off"
+                appendLine("- ${CardIds.shortId(id)}: $state, caption $caption, $preview$tile")
             }
             appendLine()
             appendLine("[Wallet hook cache]")

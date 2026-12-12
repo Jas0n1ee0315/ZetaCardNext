@@ -28,6 +28,15 @@ import java.lang.reflect.Method;
  * </pre>
  * 所以新版只需要強制 45777533；45864357 只是在兩種大卡片實作間切換，不需要動。
  *
+ * <p>從 26.48.1036750752 起，45777533 也已移除，{@code createFragment} 不再檢查 FeliCa：
+ * <pre>
+ * if (旗標 45864357) → 大卡片首頁（新版元件）
+ * else               → 大卡片首頁（舊版元件）
+ * </pre>
+ * FeliCa 偵測只剩下用於「JP eligibility」（交通卡設定、新增卡片選項、SE 卡片資料等日本功能），與首頁版面無關。
+ * 因此這些版本列在 {@link #NOT_NEEDED}，不安裝任何 hook。請勿改用 JpEligibility 旗標強制首頁，
+ * 那會連帶關閉おサイフケータイ相關功能。
+ *
  * <h2>做法</h2>
  * Hook 讀取這些伺服器旗標的方法，一律回傳 true。旗標類別與方法名稱經過混淆、每個 Wallet 版本都可能不同，
  * 因此只對 {@link #TARGETS} 列出、已驗證過的版本生效；其他版本會跳過並寫 log，不會誤 hook。
@@ -74,6 +83,12 @@ final class HomeLayoutOverride {
             new Target(934023188L, "brqm", "45777533", "o"),
     };
 
+    /** 已驗證、所有裝置都直接顯示大卡片首頁而不需要 hook 的 Wallet 版本 */
+    private static final long[] NOT_NEEDED = {
+            // Google Wallet 26.48.1036750752：45777533 已移除，首頁不再依 FeliCa 切換
+            934098166L,
+    };
+
     private HomeLayoutOverride() {
     }
 
@@ -91,6 +106,13 @@ final class HomeLayoutOverride {
             if (!enabled) {
                 events.event("Home layout override off (Wallet default)");
                 return;
+            }
+            for (long builtIn : NOT_NEEDED) {
+                if (builtIn == version) {
+                    events.event("Home layout override not needed: Wallet " + version
+                            + " shows the card carousel on all devices");
+                    return;
+                }
             }
             Target target = null;
             for (Target candidate : TARGETS) {

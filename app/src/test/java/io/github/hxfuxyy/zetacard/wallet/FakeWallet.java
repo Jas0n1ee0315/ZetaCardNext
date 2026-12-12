@@ -30,6 +30,33 @@ final class FakeWallet {
         }
     }
 
+    /** Built-in drawable artwork, used by Japanese transit cards in Google Wallet 26.48. */
+    static final class ResourceModel extends ImageModel {
+        final int resId;
+
+        ResourceModel(int resId) {
+            this.resId = resId;
+        }
+    }
+
+        /** Google Wallet 26.48 adds an abstract layer between the image model and the URL model. */
+    abstract static class RemoteImageModel extends ImageModel {
+    }
+
+    static final class IndirectUrlModel extends RemoteImageModel {
+        final Object options;
+        final String url;
+        final String description;
+        final Object size;
+
+        IndirectUrlModel(String url, String description, Object options) {
+            this.url = url;
+            this.description = description;
+            this.options = options;
+            this.size = null;
+        }
+    }
+
     static final class CardState {
         final ImageModel art;
         final boolean selected;
@@ -40,6 +67,7 @@ final class FakeWallet {
         final int color;
         final long stamp;
         final Object extra;
+        final ColorModel defaultColor;
 
         CardState(ImageModel art, boolean selected, boolean expired, boolean locked, String title, String subtitle) {
             this.art = art;
@@ -51,6 +79,60 @@ final class FakeWallet {
             this.color = 0;
             this.stamp = 0;
             this.extra = null;
+            this.defaultColor = null;
+        }
+    }
+
+    /**
+     * Wallet 26.48 resolves colors through a sealed model: {@code long a(Context)} returns a Compose color.
+     * R8 drops the {@code abstract} flag from it, so this stand-in is a plain class too.
+     */
+    static class ColorModel {
+        long resolve(android.content.Context context) {
+            return 0L;
+        }
+    }
+
+    static final class ComposeColor extends ColorModel {
+        final long color;
+
+        ComposeColor(long color) {
+            this.color = color;
+        }
+
+        @Override
+        long resolve(android.content.Context context) {
+            return color;
+        }
+    }
+
+    static final class ResourceColor extends ColorModel {
+        final int colorResId;
+
+        ResourceColor(int colorResId) {
+            this.colorResId = colorResId;
+        }
+
+        @Override
+        long resolve(android.content.Context context) {
+            return 0L;
+        }
+    }
+
+    /** Shaped like the transit card tile ({@code Balance}) that holds a card state and a background color. */
+    static final class BalanceTile {
+        final CardState cardArt;
+        final Object title;
+        final String amount;
+        final ColorModel backgroundColor;
+        final int notificationLevel;
+
+        BalanceTile(CardState cardArt, Object title, String amount, ColorModel backgroundColor, int notificationLevel) {
+            this.cardArt = cardArt;
+            this.title = title;
+            this.amount = amount;
+            this.backgroundColor = backgroundColor;
+            this.notificationLevel = notificationLevel;
         }
     }
 

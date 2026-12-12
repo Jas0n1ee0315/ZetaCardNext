@@ -141,4 +141,13 @@
     <string name="big_cards_enabled">Início com cartões grandes ativado. Abra a Carteira do Google novamente para aplicar.</string>
     <string name="big_cards_disabled">Início com cartões grandes desativado. Abra a Carteira do Google novamente para aplicar.</string>
     <string name="big_cards_failed">Não foi possível mudar o estilo da tela inicial. Verifique se o serviço do LSPosed está conectado.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Cor de fundo</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="tile_color_title">Cor do cartão de transporte</string>
+    <string name="tile_color_message">Escolha a cor de fundo que o Google Carteira mostra atrás de %1$s.</string>
+    <string name="tile_color_original">Cor original</string>
+    <string name="tile_color_hex">Cor hexadecimal (#RRGGBB)</string>
+    <string name="tile_color_invalid">Digite uma cor como #037515</string>
+    <string name="message_tile_color_applied">Cor de fundo salva e aplicada</string>
 </resources>

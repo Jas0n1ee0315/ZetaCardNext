@@ -141,4 +141,13 @@
     <string name="big_cards_enabled">Accueil avec grandes cartes activé. Rouvrez Google Wallet pour l\'appliquer.</string>
     <string name="big_cards_disabled">Accueil avec grandes cartes désactivé. Rouvrez Google Wallet pour l\'appliquer.</string>
     <string name="big_cards_failed">Impossible de changer le style de l\'écran d\'accueil. Vérifiez que le service LSPosed est connecté.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Couleur de fond</string>
+    <string name="action_apply">Appliquer</string>
+    <string name="tile_color_title">Couleur de la carte de transport</string>
+    <string name="tile_color_message">Choisissez la couleur de fond que Google Wallet affiche derrière %1$s.</string>
+    <string name="tile_color_original">Couleur d\'origine</string>
+    <string name="tile_color_hex">Couleur hexadécimale (#RRGGBB)</string>
+    <string name="tile_color_invalid">Saisissez une couleur comme #037515</string>
+    <string name="message_tile_color_applied">Couleur de fond enregistrée et appliquée</string>
 </resources>

@@ -198,6 +198,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (!repository.setCaption(id, enabled)) notify(R.string.message_pending_sync)
     }
 
+    /** [ZetaCardNext] 更換交通卡磚塊底色；color 為 NONE 時恢復原始底色 */
+    fun setTileColor(id: String, color: Int) = runBusy("Tile color", R.string.message_save_failed) {
+        notify(if (repository.setTileColor(id, color)) R.string.message_tile_color_applied else R.string.message_pending_sync)
+    }
+
     fun applyPreset(id: String, preset: Preset) = runBusy("Preset ${preset.id}", R.string.message_save_failed) {
         notify(if (repository.applyPreset(id, preset)) R.string.message_artwork_applied else R.string.message_pending_sync)
     }
@@ -331,7 +336,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun toneOf(message: Int): MessageTone = when (message) {
-        R.string.message_artwork_applied, R.string.message_restored, R.string.message_logs_exported -> MessageTone.SUCCESS
+        R.string.message_artwork_applied, R.string.message_restored, R.string.message_logs_exported,
+        R.string.message_tile_color_applied,
+        -> MessageTone.SUCCESS
         R.string.message_pending_sync -> MessageTone.INFO
         else -> MessageTone.ERROR
     }

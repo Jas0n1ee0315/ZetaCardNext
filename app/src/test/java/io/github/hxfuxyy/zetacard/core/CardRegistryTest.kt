@@ -29,7 +29,7 @@ class CardRegistryTest {
         assertEquals(1, parsed.size)
         assertEquals(first, parsed[0].id)
         assertEquals(1, text.count { it == '\n' })
-        assertEquals(2, text.count { it == '\t' })
+        assertEquals(3, text.count { it == '\t' })
     }
 
     @Test
@@ -39,6 +39,24 @@ class CardRegistryTest {
         assertEquals(1, parsed.size)
         assertEquals(CardLabels.DEFAULT, parsed[0].label)
         assertEquals("", parsed[0].stockUrl)
+    }
+
+    @Test
+    fun tileColorRoundTrips() {
+        val entries = listOf(
+            CardRegistry.Entry(first, "Suica", ResourceCards.source("suica_card_art"), 0xFF037515.toInt()),
+            CardRegistry.Entry(second, "Bank", "https://lh3.googleusercontent.com/two"),
+        )
+        val parsed = CardRegistry.parse(CardRegistry.format(entries))
+        assertEquals(0xFF037515.toInt(), parsed[0].tileColor)
+        assertEquals(TileColors.NONE, parsed[1].tileColor)
+    }
+
+    @Test
+    fun oldThreeColumnRowsStillParse() {
+        val parsed = CardRegistry.parse("$first\tSuica\thttps://lh3.googleusercontent.com/one\n")
+        assertEquals(1, parsed.size)
+        assertEquals(TileColors.NONE, parsed[0].tileColor)
     }
 
     @Test

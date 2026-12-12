@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -86,6 +88,7 @@ fun CardEditor(
     onCaptionChange: (Boolean) -> Unit,
     onPreview: (String, File, Long, String?) -> Unit,
     modifier: Modifier = Modifier,
+    onChangeTileColor: () -> Unit = {},
 ) {
     val name = card.displayName
     val haptics = rememberHaptics()
@@ -190,7 +193,23 @@ fun CardEditor(
                 ) {
                     Icon(Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(if (card.hasCustom) R.string.action_change_design else R.string.action_choose_design), maxLines = 1)
+                    Text(
+                        stringResource(if (card.hasCustom) R.string.action_change_design else R.string.action_choose_design),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                // [ZetaCardNext] 交通卡才有「更換底色」
+                if (card.isTransit) {
+                    OutlinedButton(
+                        onClick = onChangeTileColor,
+                        enabled = enabled,
+                        modifier = Modifier.weight(1f).height(52.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                    ) {
+                        TileColorButtonContent(card)
+                    }
                 }
                 AnimatedVisibility(
                     visible = card.hasCustom,
@@ -202,10 +221,18 @@ fun CardEditor(
                         enabled = enabled,
                         modifier = Modifier.height(52.dp),
                         shape = RoundedCornerShape(18.dp),
+                        contentPadding = if (card.isTransit) PaddingValues(horizontal = 14.dp) else ButtonDefaults.ContentPadding,
                     ) {
-                        Icon(Icons.Outlined.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.action_restore), maxLines = 1)
+                        // 交通卡一列有三個按鈕，「還原」只顯示圖示
+                        Icon(
+                            Icons.Outlined.Restore,
+                            contentDescription = if (card.isTransit) stringResource(R.string.action_restore) else null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        if (!card.isTransit) {
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.action_restore), maxLines = 1)
+                        }
                     }
                 }
             }

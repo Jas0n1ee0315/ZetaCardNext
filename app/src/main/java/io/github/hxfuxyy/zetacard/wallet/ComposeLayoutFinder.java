@@ -14,7 +14,11 @@ import java.util.Map;
 public final class ComposeLayoutFinder {
     public static final int MAX_MATCHES = 100_000;
     public static final int MAX_EQUAL_LAYOUTS = 32;
-    static final String CACHE_VERSION = "v2";
+    /**
+     * v3：URL 模型可為 imageModel 的間接子類別（26.48 起），並記錄資源圖片模型；
+     * 舊的 v2 快取會被拒絕並重新掃描
+     */
+    static final String CACHE_VERSION = "v4";
     private static final String LIST_SEPARATOR = ";";
 
     public static final class Layout {
@@ -24,9 +28,40 @@ public final class ComposeLayoutFinder {
         public final Constructor<?> bitmapConstructor;
         public final Constructor<?> cardConstructor;
         public final Method renderer;
+        /**
+         * [ZetaCardNext] 內建資源圖片的卡面模型（只有一個 int 欄位，例如 26.48 的 {@code azeg}），
+         * 交通卡 Suica、PASMO 的卡面用它表示。找不到時為 null。
+         */
+        public final Class<?> resourceModel;
+        /** {@link #resourceModel} 中存放資源編號的 int 欄位；找不到時為 null */
+        public final Field resourceId;
+        /**
+         * [ZetaCardNext] 磚塊底色用的顏色型別（26.48 的 {@code azdr}：以 {@code (Context) → long} 取得 Compose 顏色）。
+         * 找不到時為 null。
+         */
+        public final Class<?> colorType;
+        /** 直接存放 Compose 顏色的子類別建構子（26.48 的 {@code azdp(long)}）；找不到時為 null */
+        public final Constructor<?> colorConstructor;
+        /** 同時持有卡片狀態與顏色的磚塊類別（26.48 的交通卡磚塊 {@code bdbe}）；沒有時為空 */
+        public final List<Class<?>> tiles;
 
         public Layout(Class<?> urlModel, Field cardArt, Field url,
                 Constructor<?> bitmapConstructor, Constructor<?> cardConstructor, Method renderer) {
+            this(urlModel, cardArt, url, bitmapConstructor, cardConstructor, renderer, null);
+        }
+
+        public Layout(Class<?> urlModel, Field cardArt, Field url,
+                Constructor<?> bitmapConstructor, Constructor<?> cardConstructor, Method renderer, Field resourceId) {
+            this(urlModel, cardArt, url, bitmapConstructor, cardConstructor, renderer, resourceId, null, Collections.emptyList());
+        }
+
+        Layout(Class<?> urlModel, Field cardArt, Field url, Constructor<?> bitmapConstructor, Constructor<?> cardConstructor,
+                Method renderer, Field resourceId, Constructor<?> colorConstructor, List<Class<?>> tiles) {
+            this.colorConstructor = colorConstructor;
+            this.colorType = colorConstructor == null ? null : colorTypeOf(cardArt.getDeclaringClass(), colorConstructor);
+            this.tiles = colorConstructor == null || tiles == null ? Collections.emptyList() : Collections.unmodifiableList(tiles);
+            this.resourceModel = resourceId == null ? null : resourceId.getDeclaringClass();
+            this.resourceId = resourceId;
             this.urlModel = urlModel;
             this.cardArt = cardArt;
             this.url = url;
@@ -39,7 +74,28 @@ public final class ComposeLayoutFinder {
             return bitmapConstructor.getDeclaringClass().getSuperclass();
         }
 
+        /**
+         * 從卡面模型讀出內建資源編號。
+         *
+         * @return 資源編號；不是資源型卡面模型時回傳 null
+         */
+        public Integer resourceOf(Object art) throws IllegalAccessException {
+            if (resourceModel == null || !resourceModel.isInstance(art)) return null;
+            return resourceId.getInt(art);
+        }
+
+        Layout withTiles(Constructor<?> colors, List<Class<?>> tileClasses) {
+            return new Layout(urlModel, cardArt, url, bitmapConstructor, cardConstructor, renderer, resourceId, colors, tileClasses);
+        }
+
+        /** 磚塊類別中型別為 type 的唯一欄位 */
+        public Field tileField(Class<?> tile, Class<?> type) {
+            return singleField(tile, type);
+        }
+
         public void makeAccessible() {
+            if (colorConstructor != null) colorConstructor.setAccessible(true);
+            if (resourceId != null) resourceId.setAccessible(true);
             cardArt.setAccessible(true);
             url.setAccessible(true);
             bitmapConstructor.setAccessible(true);
@@ -56,7 +112,18 @@ public final class ComposeLayoutFinder {
             return String.join("|", CACHE_VERSION, cardConstructor.getParameterTypes()[0].getName(),
                     cardConstructor.getDeclaringClass().getName(), urlModel.getName(),
                     bitmapConstructor.getDeclaringClass().getName(), cardArt.getName(),
-                    url.getName(), renderer.getDeclaringClass().getName(), renderer.getName(), parameters.toString());
+                    url.getName(), renderer.getDeclaringClass().getName(), renderer.getName(), parameters.toString(),
+                    resourceModel == null ? "" : resourceModel.getName(), resourceId == null ? "" : resourceId.getName(),
+                    colorConstructor == null ? "" : colorConstructor.getDeclaringClass().getName(), tileNames());
+        }
+
+        private String tileNames() {
+            StringBuilder names = new StringBuilder();
+            for (Class<?> tile : tiles) {
+                if (names.length() > 0) names.append(',');
+                names.append(tile.getName());
+            }
+            return names.toString();
         }
 
         boolean sameAs(Layout other) {
@@ -137,6 +204,8 @@ public final class ComposeLayoutFinder {
         List<Class<?>> bitmapModels = new ArrayList<>();
         List<Class<?>> urlModels = new ArrayList<>();
         List<Class<?>> stateCandidates = new ArrayList<>();
+        List<Class<?>> resourceModels = new ArrayList<>();
+        List<Class<?>> colorModels = new ArrayList<>();
         Map<Class<?>, List<Constructor<?>>> keyedConstructors = new HashMap<>();
         Map<Class<?>, List<Method>> renderersByImage = new LinkedHashMap<>();
         int rendererCount = 0;
@@ -156,6 +225,10 @@ public final class ComposeLayoutFinder {
                 if (parent != null && parent != Object.class) {
                     if (instanceFields == 1 && bitmapFields == 1 && hasConstructor(type, bitmapType)) bitmapModels.add(type);
                     if (stringFields >= 1 && hasUrlConstructor(type)) urlModels.add(type);
+                    if (instanceFields == 1 && firstInstanceField(type, Integer.TYPE) != null &&
+                            hasConstructor(type, Integer.TYPE)) resourceModels.add(type);
+                    if (instanceFields == 1 && firstInstanceField(type, Long.TYPE) != null &&
+                            hasConstructor(type, Long.TYPE)) colorModels.add(type);
                 }
                 if (instanceFields >= 5) stateCandidates.add(type);
                 if (instanceFields >= 2 && instanceFields <= 4) indexKeyedConstructors(type, keyedConstructors);
@@ -177,11 +250,12 @@ public final class ComposeLayoutFinder {
             Constructor<?> bitmapConstructor;
             try { bitmapConstructor = bitmapModel.getDeclaredConstructor(bitmapType); }
             catch (NoSuchMethodException ignored) { continue; }
+            Field resourceId = resourceFieldFor(imageModel, resourceModels);
             List<CardState> states = cardStatesFor(imageModel, stateCandidates, deadline);
             if (states == null) return timedOut(bitmapModels, urlModels, stateCandidates, rendererCount);
             if (states.isEmpty()) continue;
             for (Class<?> urlModel : urlModels) {
-                if (urlModel.getSuperclass() != imageModel) continue;
+                if (!descendsFrom(urlModel, imageModel)) continue;
                 Field url = firstInstanceField(urlModel, String.class);
                 if (url == null) continue;
                 for (CardState state : states) {
@@ -194,7 +268,8 @@ public final class ComposeLayoutFinder {
                                 return new Result(Status.TOO_MANY, null, bitmapModels.size(), urlModels.size(),
                                         stateCandidates.size(), rendererCount, examined, scoring.bestScore);
                             }
-                            scoring.offer(new Layout(urlModel, cardArt, url, bitmapConstructor, cardConstructor, renderer));
+                            scoring.offer(new Layout(urlModel, cardArt, url, bitmapConstructor, cardConstructor, renderer,
+                                    resourceId));
                         }
                     }
                 }
@@ -204,7 +279,7 @@ public final class ComposeLayoutFinder {
         if (examined == 0) status = Status.NOT_FOUND;
         else if (scoring.tie || scoring.best().isEmpty() || scoring.best().size() > MAX_EQUAL_LAYOUTS) status = Status.AMBIGUOUS;
         else status = Status.FOUND;
-        List<Layout> layouts = status == Status.FOUND ? scoring.best() : null;
+        List<Layout> layouts = status == Status.FOUND ? withTiles(scoring.best(), colorModels, stateCandidates) : null;
         if (layouts != null) for (Layout item : layouts) item.makeAccessible();
         return new Result(status, layouts, bitmapModels.size(), urlModels.size(), stateCandidates.size(),
                 rendererCount, examined, scoring.bestScore);
@@ -220,7 +295,7 @@ public final class ComposeLayoutFinder {
 
     public Layout restore(ClassLoader loader, String encoded) throws ReflectiveOperationException {
         String[] fields = encoded.split("\\|", -1);
-        if (fields.length != 10 || !CACHE_VERSION.equals(fields[0])) throw new IllegalArgumentException("Invalid Compose hook cache");
+        if (fields.length != 14 || !CACHE_VERSION.equals(fields[0])) throw new IllegalArgumentException("Invalid Compose hook cache");
         Class<?> cardState = Class.forName(fields[1], false, loader);
         Class<?> keyedState = Class.forName(fields[2], false, loader);
         Class<?> urlModel = Class.forName(fields[3], false, loader);
@@ -228,7 +303,7 @@ public final class ComposeLayoutFinder {
         Class<?> imageModel = bitmapModel.getSuperclass();
         Field cardArt = cardState.getDeclaredField(fields[5]);
         Field url = urlModel.getDeclaredField(fields[6]);
-        if (cardArt.getType() != imageModel || url.getType() != String.class || urlModel.getSuperclass() != imageModel)
+        if (cardArt.getType() != imageModel || url.getType() != String.class || !descendsFrom(urlModel, imageModel))
             throw new NoSuchFieldException("Saved Compose fields changed");
         Constructor<?> bitmapConstructor = bitmapModel.getDeclaredConstructor(bitmapType);
         Constructor<?> cardConstructor = keyedState.getDeclaredConstructor(cardState, Object.class);
@@ -239,7 +314,30 @@ public final class ComposeLayoutFinder {
         Method renderer = rendererType.getDeclaredMethod(fields[8], parameters);
         if (parameters.length == 0 || parameters[0] != imageModel || !isRendererShape(renderer))
             throw new NoSuchMethodException("Saved Compose renderer changed");
-        Layout layout = new Layout(urlModel, cardArt, url, bitmapConstructor, cardConstructor, renderer);
+        Field resourceId = null;
+        if (!fields[10].isEmpty()) {
+            Class<?> resourceModel = Class.forName(fields[10], false, loader);
+            resourceId = resourceModel.getDeclaredField(fields[11]);
+            if (resourceId.getType() != Integer.TYPE || !descendsFrom(resourceModel, imageModel))
+                throw new NoSuchFieldException("Saved Compose resource model changed");
+        }
+        Constructor<?> colorConstructor = null;
+        List<Class<?>> tiles = new ArrayList<>();
+        if (!fields[12].isEmpty()) {
+            colorConstructor = Class.forName(fields[12], false, loader).getDeclaredConstructor(Long.TYPE);
+            Class<?> colorType = colorTypeOf(cardState, colorConstructor);
+            if (colorType == null) throw new NoSuchFieldException("Saved tile color model changed");
+            if (!fields[13].isEmpty()) {
+                for (String name : fields[13].split(",")) {
+                    Class<?> tile = Class.forName(name, false, loader);
+                    if (singleField(tile, cardState) == null || singleField(tile, colorType) == null)
+                        throw new NoSuchFieldException("Saved tile class changed");
+                    tiles.add(tile);
+                }
+            }
+        }
+        Layout layout = new Layout(urlModel, cardArt, url, bitmapConstructor, cardConstructor, renderer, resourceId,
+                colorConstructor, tiles);
         layout.makeAccessible();
         return layout;
     }
@@ -373,6 +471,118 @@ public final class ComposeLayoutFinder {
                 index.computeIfAbsent(p[0], key -> new ArrayList<>()).add(constructor);
             }
         }
+    }
+
+    /**
+     * type 是否為 ancestor 的（直接或間接）子類別。
+     *
+     * <p>[ZetaCardNext] 26.44 以前 URL 卡面模型直接繼承 imageModel。從 26.48.1036750752 起中間多了一層抽象類別
+     * （{@code azei extends azeb extends azej}），只比對直接父類別會找不到，導致 Compose 卡面 hook 為 NOT_FOUND。
+     */
+    /**
+     * [ZetaCardNext] 為每個 layout 補上磚塊底色資訊。
+     *
+     * <p>從卡片狀態出發：卡片狀態中某個非 final 欄位型別若有 {@code (Context) → long} 的方法（解析出 Compose 顏色），
+     * 且有「只有一個 long 欄位、建構子為 (long)」的子類別，就是顏色型別；同時持有卡片狀態與顏色型別各一個欄位的類別即為磚塊。
+     * 找不到或不唯一時不補，交通卡底色功能就不啟用，不影響卡面替換。
+     */
+    private static List<Layout> withTiles(List<Layout> layouts, List<Class<?>> colorModels, List<Class<?>> candidates) {
+        List<Layout> result = new ArrayList<>(layouts.size());
+        Map<Class<?>, Constructor<?>> colorsByState = new HashMap<>();
+        Map<Class<?>, List<Class<?>>> tilesByState = new HashMap<>();
+        for (Layout layout : layouts) {
+            Class<?> state = layout.cardArt.getDeclaringClass();
+            if (!colorsByState.containsKey(state)) {
+                Constructor<?> colors = colorConstructorFor(state, colorModels);
+                colorsByState.put(state, colors);
+                tilesByState.put(state, colors == null ? Collections.emptyList()
+                        : tilesFor(state, colorTypeOf(state, colors), candidates));
+            }
+            Constructor<?> colors = colorsByState.get(state);
+            result.add(colors == null ? layout : layout.withTiles(colors, tilesByState.get(state)));
+        }
+        return result;
+    }
+
+    private static Constructor<?> colorConstructorFor(Class<?> state, List<Class<?>> colorModels) {
+        Constructor<?> found = null;
+        for (Field field : state.getDeclaredFields()) {
+            Class<?> type = field.getType();
+            if (Modifier.isStatic(field.getModifiers()) || !isColorType(type)) continue;
+            for (Class<?> model : colorModels) {
+                if (!descendsFrom(model, type)) continue;
+                try {
+                    Constructor<?> constructor = model.getDeclaredConstructor(Long.TYPE);
+                    if (found != null && !found.equals(constructor)) return null;
+                    found = constructor;
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
+        }
+        return found;
+    }
+
+    /** 卡片狀態中、colorConstructor 所屬的抽象顏色型別 */
+    static Class<?> colorTypeOf(Class<?> state, Constructor<?> colorConstructor) {
+        for (Field field : state.getDeclaredFields()) {
+            Class<?> type = field.getType();
+            if (!Modifier.isStatic(field.getModifiers()) && isColorType(type) &&
+                    descendsFrom(colorConstructor.getDeclaringClass(), type)) return type;
+        }
+        return null;
+    }
+
+    private static boolean isColorType(Class<?> type) {
+        // R8 會移除 sealed class 的 abstract 旗標（26.48 的 azdr 只有 PUBLIC），所以只排除 final
+        if (type.isPrimitive() || type.isInterface() || type == Object.class || Modifier.isFinal(type.getModifiers())) return false;
+        for (Method method : type.getDeclaredMethods()) {
+            Class<?>[] p = method.getParameterTypes();
+            if (!Modifier.isStatic(method.getModifiers()) && method.getReturnType() == Long.TYPE &&
+                    p.length == 1 && p[0].getName().equals("android.content.Context")) return true;
+        }
+        return false;
+    }
+
+    private static List<Class<?>> tilesFor(Class<?> state, Class<?> colorType, List<Class<?>> candidates) {
+        List<Class<?>> tiles = new ArrayList<>();
+        if (colorType == null) return tiles;
+        for (Class<?> type : candidates) {
+            if (type == state) continue;
+            try {
+                if (singleField(type, state) != null && singleField(type, colorType) != null) tiles.add(type);
+            } catch (Throwable ignored) {
+            }
+        }
+        return tiles;
+    }
+
+    /** type 中型別剛好為 fieldType 的唯一實例欄位；沒有或不只一個時回傳 null */
+    static Field singleField(Class<?> type, Class<?> fieldType) {
+        Field found = null;
+        for (Field field : type.getDeclaredFields()) {
+            if (Modifier.isStatic(field.getModifiers()) || field.getType() != fieldType) continue;
+            if (found != null) return null;
+            found = field;
+        }
+        return found;
+    }
+
+    /** imageModel 底下唯一的資源圖片模型的 int 欄位；沒有或不只一個時回傳 null（不猜） */
+    private static Field resourceFieldFor(Class<?> imageModel, List<Class<?>> resourceModels) {
+        Field found = null;
+        for (Class<?> type : resourceModels) {
+            if (!descendsFrom(type, imageModel)) continue;
+            if (found != null) return null;
+            found = firstInstanceField(type, Integer.TYPE);
+        }
+        return found;
+    }
+
+    static boolean descendsFrom(Class<?> type, Class<?> ancestor) {
+        for (Class<?> parent = type.getSuperclass(); parent != null && parent != Object.class; parent = parent.getSuperclass()) {
+            if (parent == ancestor) return true;
+        }
+        return false;
     }
 
     private static Field firstInstanceField(Class<?> type, Class<?> fieldType) {

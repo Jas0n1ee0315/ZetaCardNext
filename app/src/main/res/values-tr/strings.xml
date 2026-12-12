@@ -136,4 +136,13 @@
     <string name="big_cards_enabled">Büyük kartlı ana ekran açıldı. Uygulamak için Google Cüzdan\'ı yeniden açın.</string>
     <string name="big_cards_disabled">Büyük kartlı ana ekran kapatıldı. Uygulamak için Google Cüzdan\'ı yeniden açın.</string>
     <string name="big_cards_failed">Ana ekran stili değiştirilemedi. LSPosed hizmetinin bağlı olduğunu kontrol edin.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Arka plan rengi</string>
+    <string name="action_apply">Uygula</string>
+    <string name="tile_color_title">Ulaşım kartı rengi</string>
+    <string name="tile_color_message">Google Cüzdan\'ın %1$s arkasında gösterdiği arka plan rengini seçin.</string>
+    <string name="tile_color_original">Orijinal renk</string>
+    <string name="tile_color_hex">Onaltılık renk (#RRGGBB)</string>
+    <string name="tile_color_invalid">#037515 gibi bir renk girin</string>
+    <string name="message_tile_color_applied">Arka plan rengi kaydedildi ve uygulandı</string>
 </resources>

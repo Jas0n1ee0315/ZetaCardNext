@@ -14,6 +14,12 @@ data class CardItem(
     val captionEnabled: Boolean = false,
     val caption: String? = null,
     val syncedCaption: String? = null,
+    /** [ZetaCardNext] 交通卡（可更換磚塊底色） */
+    val isTransit: Boolean = false,
+    /** [ZetaCardNext] 使用者選的底色，[io.github.hxfuxyy.zetacard.core.TileColors.NONE] 表示原始底色 */
+    val tileColor: Int = 0,
+    /** [ZetaCardNext] Wallet 回報的原始底色；尚未取得時為 NONE */
+    val originalTileColor: Int = 0,
 ) {
     val syncState: SyncState
         get() = when {

@@ -131,4 +131,13 @@
     <string name="big_cards_enabled">Beranda kartu besar diaktifkan. Buka lagi Google Wallet untuk menerapkan.</string>
     <string name="big_cards_disabled">Beranda kartu besar dinonaktifkan. Buka lagi Google Wallet untuk menerapkan.</string>
     <string name="big_cards_failed">Tidak dapat mengubah gaya layar beranda. Pastikan layanan LSPosed terhubung.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Warna latar</string>
+    <string name="action_apply">Terapkan</string>
+    <string name="tile_color_title">Warna kartu transportasi</string>
+    <string name="tile_color_message">Pilih warna latar yang ditampilkan Google Wallet di belakang %1$s.</string>
+    <string name="tile_color_original">Warna asli</string>
+    <string name="tile_color_hex">Warna heksadesimal (#RRGGBB)</string>
+    <string name="tile_color_invalid">Masukkan warna seperti #037515</string>
+    <string name="message_tile_color_applied">Warna latar disimpan dan diterapkan</string>
 </resources>

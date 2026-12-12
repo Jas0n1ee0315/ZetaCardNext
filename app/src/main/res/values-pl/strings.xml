@@ -146,4 +146,13 @@
     <string name="big_cards_enabled">Włączono ekran główny z dużymi kartami. Otwórz ponownie Portfel Google, aby zastosować.</string>
     <string name="big_cards_disabled">Wyłączono ekran główny z dużymi kartami. Otwórz ponownie Portfel Google, aby zastosować.</string>
     <string name="big_cards_failed">Nie udało się zmienić stylu ekranu głównego. Sprawdź, czy usługa LSPosed jest połączona.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Kolor tła</string>
+    <string name="action_apply">Zastosuj</string>
+    <string name="tile_color_title">Kolor karty transportowej</string>
+    <string name="tile_color_message">Wybierz kolor tła, który Portfel Google pokazuje za %1$s.</string>
+    <string name="tile_color_original">Oryginalny kolor</string>
+    <string name="tile_color_hex">Kolor szesnastkowy (#RRGGBB)</string>
+    <string name="tile_color_invalid">Wpisz kolor, np. #037515</string>
+    <string name="message_tile_color_applied">Kolor tła zapisany i zastosowany</string>
 </resources>

@@ -131,4 +131,13 @@
     <string name="big_cards_enabled">已開啟大卡片首頁，重新開啟 Google 錢包即生效。</string>
     <string name="big_cards_disabled">已關閉大卡片首頁，重新開啟 Google 錢包即生效。</string>
     <string name="big_cards_failed">無法切換首頁樣式，請確認 LSPosed 服務已連線。</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">更換底色</string>
+    <string name="action_apply">套用</string>
+    <string name="tile_color_title">交通卡底色</string>
+    <string name="tile_color_message">選擇 Google 錢包在 %1$s 後方顯示的底色。</string>
+    <string name="tile_color_original">原本顏色</string>
+    <string name="tile_color_hex">色碼（#RRGGBB）</string>
+    <string name="tile_color_invalid">請輸入像 #037515 這樣的色碼</string>
+    <string name="message_tile_color_applied">底色已儲存並套用</string>
 </resources>

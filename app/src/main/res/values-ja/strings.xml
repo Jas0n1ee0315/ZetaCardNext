@@ -131,4 +131,13 @@
     <string name="big_cards_enabled">大きいカードのホームをオンにしました。Google ウォレットを開き直すと反映されます。</string>
     <string name="big_cards_disabled">大きいカードのホームをオフにしました。Google ウォレットを開き直すと反映されます。</string>
     <string name="big_cards_failed">ホーム画面のスタイルを変更できませんでした。LSPosed サービスが接続されているか確認してください。</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">背景色を変更</string>
+    <string name="action_apply">適用</string>
+    <string name="tile_color_title">交通系カードの背景色</string>
+    <string name="tile_color_message">Google ウォレットで %1$s の背景に表示する色を選択します。</string>
+    <string name="tile_color_original">元の色</string>
+    <string name="tile_color_hex">カラーコード（#RRGGBB）</string>
+    <string name="tile_color_invalid">#037515 のような形式で入力してください</string>
+    <string name="message_tile_color_applied">背景色を保存して適用しました</string>
 </resources>

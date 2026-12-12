@@ -131,4 +131,13 @@
     <string name="big_cards_enabled">큰 카드 홈을 켰습니다. Google 월렛을 다시 열면 적용됩니다.</string>
     <string name="big_cards_disabled">큰 카드 홈을 껐습니다. Google 월렛을 다시 열면 적용됩니다.</string>
     <string name="big_cards_failed">홈 화면 스타일을 변경할 수 없습니다. LSPosed 서비스가 연결되어 있는지 확인하세요.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">배경색 변경</string>
+    <string name="action_apply">적용</string>
+    <string name="tile_color_title">교통카드 배경색</string>
+    <string name="tile_color_message">Google 월렛에서 %1$s 뒤에 표시할 배경색을 선택하세요.</string>
+    <string name="tile_color_original">원래 색상</string>
+    <string name="tile_color_hex">색상 코드(#RRGGBB)</string>
+    <string name="tile_color_invalid">#037515 같은 형식으로 입력하세요</string>
+    <string name="message_tile_color_applied">배경색을 저장하고 적용했습니다</string>
 </resources>

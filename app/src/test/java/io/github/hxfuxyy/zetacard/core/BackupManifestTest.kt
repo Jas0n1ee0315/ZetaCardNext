@@ -15,6 +15,18 @@ class BackupManifestTest {
     }
 
     @Test
+    fun roundTripKeepsTileColors() {
+        val cards = listOf(BackupCard(first, "Suica", false, 0xFF6A1B9A.toInt()), BackupCard(second, "Bank", true))
+        assertEquals(cards, BackupManifest.parse(BackupManifest.format(cards)))
+    }
+
+    @Test
+    fun oldBackupsWithoutTileColorsStillLoad() {
+        val parsed = BackupManifest.parse("${BackupManifest.FORMAT_LINE}\n$first\tSuica\t1\n")
+        assertEquals(listOf(BackupCard(first, "Suica", true)), parsed)
+    }
+
+    @Test
     fun namesCannotBreakTheFormat() {
         val text = BackupManifest.format(listOf(BackupCard(first, "Evil\n$second\t1", true)))
         val parsed = BackupManifest.parse(text)

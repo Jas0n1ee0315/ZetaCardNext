@@ -136,4 +136,13 @@
     <string name="big_cards_enabled">बड़े कार्ड वाली होम चालू हो गई। लागू करने के लिए Google Wallet फिर से खोलें।</string>
     <string name="big_cards_disabled">बड़े कार्ड वाली होम बंद हो गई। लागू करने के लिए Google Wallet फिर से खोलें।</string>
     <string name="big_cards_failed">होम स्क्रीन की शैली नहीं बदली जा सकी। जाँचें कि LSPosed सेवा कनेक्ट है।</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">बैकग्राउंड रंग</string>
+    <string name="action_apply">लागू करें</string>
+    <string name="tile_color_title">ट्रांज़िट कार्ड का रंग</string>
+    <string name="tile_color_message">वह बैकग्राउंड रंग चुनें जो Google Wallet %1$s के पीछे दिखाता है।</string>
+    <string name="tile_color_original">मूल रंग</string>
+    <string name="tile_color_hex">हेक्स रंग (#RRGGBB)</string>
+    <string name="tile_color_invalid">#037515 जैसा रंग दर्ज करें</string>
+    <string name="message_tile_color_applied">बैकग्राउंड रंग सहेजा और लागू किया गया</string>
 </resources>

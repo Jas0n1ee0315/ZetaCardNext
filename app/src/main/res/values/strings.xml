@@ -138,4 +138,13 @@
     <string name="big_cards_disabled">Big-card home off. Open Google Wallet again to apply.</string>
     <string name="big_cards_failed">Could not change the home screen style. Check that the LSPosed service is connected.</string>
     <string name="about_fork_notice" translatable="false">ZetaCardNext is an unofficial modified version based on ZetaCard by hxfuxyy (github.com/hxfuxyy/ZetaCard). Changes by Jas0n1ee0315; not endorsed by hxfuxyy.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Tile color</string>
+    <string name="action_apply">Apply</string>
+    <string name="tile_color_title">Transit tile color</string>
+    <string name="tile_color_message">Choose the background color Google Wallet shows behind %1$s.</string>
+    <string name="tile_color_original">Original color</string>
+    <string name="tile_color_hex">Hex color (#RRGGBB)</string>
+    <string name="tile_color_invalid">Enter a color like #037515</string>
+    <string name="message_tile_color_applied">Tile color saved and applied</string>
 </resources>

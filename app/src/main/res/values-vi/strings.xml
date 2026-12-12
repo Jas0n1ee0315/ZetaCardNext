@@ -131,4 +131,13 @@
     <string name="big_cards_enabled">Đã bật trang chủ thẻ lớn. Mở lại Google Ví để áp dụng.</string>
     <string name="big_cards_disabled">Đã tắt trang chủ thẻ lớn. Mở lại Google Ví để áp dụng.</string>
     <string name="big_cards_failed">Không thể đổi kiểu màn hình chính. Hãy kiểm tra dịch vụ LSPosed đã được kết nối.</string>
+    <!-- [ZetaCardNext] 交通卡底色 -->
+    <string name="action_tile_color">Màu nền</string>
+    <string name="action_apply">Áp dụng</string>
+    <string name="tile_color_title">Màu thẻ giao thông</string>
+    <string name="tile_color_message">Chọn màu nền mà Google Wallet hiển thị phía sau %1$s.</string>
+    <string name="tile_color_original">Màu gốc</string>
+    <string name="tile_color_hex">Mã màu hex (#RRGGBB)</string>
+    <string name="tile_color_invalid">Nhập màu như #037515</string>
+    <string name="message_tile_color_applied">Đã lưu và áp dụng màu nền</string>
 </resources>
