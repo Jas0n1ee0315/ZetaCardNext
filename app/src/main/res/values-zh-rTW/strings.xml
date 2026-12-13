@@ -125,12 +125,6 @@
         <item quantity="other">已從備份還原 %d 個卡面</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">強制大卡片首頁：開</string>
-    <string name="menu_big_cards_off">強制大卡片首頁：關</string>
-    <string name="big_cards_enabled">已開啟大卡片首頁，重新開啟 Google 錢包即生效。</string>
-    <string name="big_cards_disabled">已關閉大卡片首頁，重新開啟 Google 錢包即生效。</string>
-    <string name="big_cards_failed">無法切換首頁樣式，請確認 LSPosed 服務已連線。</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">更換底色</string>
     <string name="action_apply">套用</string>

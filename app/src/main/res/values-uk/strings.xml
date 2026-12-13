@@ -140,12 +140,6 @@
         <item quantity="other">Відновлено %d дизайну з копії</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">Головна з великими картками: увімк.</string>
-    <string name="menu_big_cards_off">Головна з великими картками: вимк.</string>
-    <string name="big_cards_enabled">Головну з великими картками увімкнено. Відкрийте Google Гаманець знову, щоб застосувати.</string>
-    <string name="big_cards_disabled">Головну з великими картками вимкнено. Відкрийте Google Гаманець знову, щоб застосувати.</string>
-    <string name="big_cards_failed">Не вдалося змінити стиль головного екрана. Перевірте, чи підключено службу LSPosed.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">Колір фону</string>
     <string name="action_apply">Застосувати</string>

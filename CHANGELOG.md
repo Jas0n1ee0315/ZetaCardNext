@@ -4,6 +4,36 @@ All notable changes to ZetaCard are documented in this file. The format is based
 
 ## [Unreleased]
 
+## [1.7.1-next] - ZetaCardNext
+
+Merges ZetaCard 1.7 by hxfuxyy into ZetaCardNext.
+
+### Added
+
+- Everything from ZetaCard 1.7 (see below): its Wallet 26.48 artwork fix replaces the one from 1.6.2-next, and cards removed from Google Wallet are hidden from the list.
+- Japanese transit cards keep their custom artwork and **Tile color** from 1.6.2-next. Transit cards are registered again every time Wallet shows them, so they are never hidden as removed cards, and a hidden transit card keeps its tile color.
+
+### Changed
+
+- The card list Wallet shares with the app follows ZetaCard 1.7 (fourth column: when the card was last seen) and stores the transit tile color in a fifth column. Lists written by 1.6.2-next, which kept the color in the fourth column, are still read.
+- The saved hook map format moved to `v5`, so Wallet is rescanned once after updating.
+
+### Removed
+
+- The **force big-card home** toggle. Since Google Wallet 26.48 the card carousel shows on every device, including Japanese FeliCa phones, so the toggle no longer did anything.
+
+## [1.7]
+
+### Fixed
+
+- Designs are applied again after the Google Wallet updates of December 2026 (Wallet 26.48 and newer). Wallet now wraps the card artwork address in an extra model layer, so the card scan found no supported layout and only cached images were ever replaced. The scan now follows that layer, reads the artwork address from whichever field holds it and hooks every artwork variant of the card. The fix takes effect the first time Wallet starts after updating ZetaCard.
+
+### Changed
+
+- The card list shows only the cards that are in Google Wallet right now. Pull to refresh (and one automatic check after this update) briefly opens Wallet, and cards it no longer shows are hidden. Their designs, names and captions are kept, so a card that comes back appears with its design. Backups still include every design.
+- Pull to refresh always rescans Wallet, so removed cards disappear and new ones appear in a single step.
+- View logs shows how many known cards are no longer in Wallet and marks each of them.
+
 ## [1.6.2-next] - ZetaCardNext
 
 ### Added

@@ -135,12 +135,6 @@
         <item quantity="other">Se restauraron %d diseños de la copia</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">Inicio con tarjetas grandes: sí</string>
-    <string name="menu_big_cards_off">Inicio con tarjetas grandes: no</string>
-    <string name="big_cards_enabled">Inicio con tarjetas grandes activado. Vuelve a abrir Google Wallet para aplicarlo.</string>
-    <string name="big_cards_disabled">Inicio con tarjetas grandes desactivado. Vuelve a abrir Google Wallet para aplicarlo.</string>
-    <string name="big_cards_failed">No se pudo cambiar el estilo de la pantalla de inicio. Comprueba que el servicio de LSPosed esté conectado.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">Color del fondo</string>
     <string name="action_apply">Aplicar</string>

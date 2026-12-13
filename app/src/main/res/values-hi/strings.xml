@@ -130,12 +130,6 @@
         <item quantity="other">बैकअप से %d डिज़ाइन वापस आए</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">बड़े कार्ड वाली होम: चालू</string>
-    <string name="menu_big_cards_off">बड़े कार्ड वाली होम: बंद</string>
-    <string name="big_cards_enabled">बड़े कार्ड वाली होम चालू हो गई। लागू करने के लिए Google Wallet फिर से खोलें।</string>
-    <string name="big_cards_disabled">बड़े कार्ड वाली होम बंद हो गई। लागू करने के लिए Google Wallet फिर से खोलें।</string>
-    <string name="big_cards_failed">होम स्क्रीन की शैली नहीं बदली जा सकी। जाँचें कि LSPosed सेवा कनेक्ट है।</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">बैकग्राउंड रंग</string>
     <string name="action_apply">लागू करें</string>

@@ -135,12 +135,6 @@
         <item quantity="other">%d visuels restaurés depuis la sauvegarde</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">Accueil avec grandes cartes : activé</string>
-    <string name="menu_big_cards_off">Accueil avec grandes cartes : désactivé</string>
-    <string name="big_cards_enabled">Accueil avec grandes cartes activé. Rouvrez Google Wallet pour l\'appliquer.</string>
-    <string name="big_cards_disabled">Accueil avec grandes cartes désactivé. Rouvrez Google Wallet pour l\'appliquer.</string>
-    <string name="big_cards_failed">Impossible de changer le style de l\'écran d\'accueil. Vérifiez que le service LSPosed est connecté.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">Couleur de fond</string>
     <string name="action_apply">Appliquer</string>

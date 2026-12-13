@@ -99,12 +99,12 @@ public final class ArtSync {
     }
 
     private static void syncAllTileColors(XposedService service, Context context) {
-        for (String id : ArtStore.ids(context)) syncTileColor(service, context, id);
+        for (String id : ArtStore.allIds(context)) syncTileColor(service, context, id);
         try {
             for (String key : service.getRemotePreferences(REMOTE_PREFERENCES).getAll().keySet()) {
                 if (!key.startsWith(TILE_COLOR_PREFIX)) continue;
                 String id = key.substring(TILE_COLOR_PREFIX.length());
-                if (CardIds.isValid(id) && !ArtStore.ids(context).contains(id)) {
+                if (CardIds.isValid(id) && !ArtStore.allIds(context).contains(id)) {
                     service.getRemotePreferences(REMOTE_PREFERENCES).edit().remove(key).commit();
                 }
             }

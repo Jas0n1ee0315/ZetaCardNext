@@ -32,7 +32,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.material.icons.outlined.Wallet
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -64,7 +63,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -77,7 +75,6 @@ import io.github.hxfuxyy.zetacard.core.CardLabels
 import io.github.hxfuxyy.zetacard.core.CropGeometry
 import io.github.hxfuxyy.zetacard.data.CardItem
 import io.github.hxfuxyy.zetacard.data.Preset
-import io.github.hxfuxyy.zetacard.ui.HomeLayoutToggle
 import io.github.hxfuxyy.zetacard.ui.LegacyNotice
 import io.github.hxfuxyy.zetacard.ui.UiState
 import io.github.hxfuxyy.zetacard.ui.components.AboutSheet
@@ -258,8 +255,6 @@ private fun OverflowMenu(versionName: String, versionCode: Int, languageTag: Str
     var open by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
     var language by remember { mutableStateOf(false) }
-    // [ZetaCardNext] 首頁樣式開關需要 Application context（背景執行緒、Toast）
-    val context = LocalContext.current.applicationContext
     Box {
         IconButton(onClick = { open = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.action_more)) }
         DropdownMenu(
@@ -288,12 +283,6 @@ private fun OverflowMenu(versionName: String, versionCode: Int, languageTag: Str
             MenuItem(R.string.menu_about, Icons.Outlined.Info) {
                 open = false
                 about = true
-            }
-            // [ZetaCardNext] 強制大卡片首頁開關；每次打開選單時重新讀取目前狀態
-            val bigCards = remember(open) { HomeLayoutToggle.isEnabled(context) }
-            MenuItem(if (bigCards) R.string.menu_big_cards_on else R.string.menu_big_cards_off, Icons.Outlined.ViewCarousel) {
-                open = false
-                HomeLayoutToggle.toggle(context)
             }
         }
     }
