@@ -39,21 +39,36 @@ final class FakeWallet {
         }
     }
 
-        /** Google Wallet 26.48 adds an abstract layer between the image model and the URL model. */
-    abstract static class RemoteImageModel extends ImageModel {
+    abstract static class RemoteImage extends ImageModel {
     }
 
-    static final class IndirectUrlModel extends RemoteImageModel {
+    static final class NestedUrlModel extends RemoteImage {
         final Object options;
-        final String url;
         final String description;
-        final Object size;
+        final String url;
+        final Object extra;
 
-        IndirectUrlModel(String url, String description, Object options) {
-            this.url = url;
-            this.description = description;
+        NestedUrlModel(String description, String url, Object options) {
             this.options = options;
-            this.size = null;
+            this.description = description;
+            this.url = url;
+            this.extra = null;
+        }
+    }
+
+    static final class ThemedUrlModel extends RemoteImage {
+        final String url;
+        final Object options;
+        final String themed;
+        final boolean dark;
+        final Object extra;
+
+        ThemedUrlModel(String url, Object options) {
+            this.url = url;
+            this.options = options;
+            this.themed = null;
+            this.dark = false;
+            this.extra = null;
         }
     }
 

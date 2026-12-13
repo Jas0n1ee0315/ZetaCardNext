@@ -125,12 +125,6 @@
         <item quantity="other">백업에서 디자인 %d개를 복원했습니다</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">큰 카드 홈: 켜짐</string>
-    <string name="menu_big_cards_off">큰 카드 홈: 꺼짐</string>
-    <string name="big_cards_enabled">큰 카드 홈을 켰습니다. Google 월렛을 다시 열면 적용됩니다.</string>
-    <string name="big_cards_disabled">큰 카드 홈을 껐습니다. Google 월렛을 다시 열면 적용됩니다.</string>
-    <string name="big_cards_failed">홈 화면 스타일을 변경할 수 없습니다. LSPosed 서비스가 연결되어 있는지 확인하세요.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">배경색 변경</string>
     <string name="action_apply">적용</string>

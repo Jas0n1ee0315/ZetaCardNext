@@ -140,12 +140,6 @@
         <item quantity="other">Przywrócono %d grafiki z kopii</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">Ekran główny z dużymi kartami: wł.</string>
-    <string name="menu_big_cards_off">Ekran główny z dużymi kartami: wył.</string>
-    <string name="big_cards_enabled">Włączono ekran główny z dużymi kartami. Otwórz ponownie Portfel Google, aby zastosować.</string>
-    <string name="big_cards_disabled">Wyłączono ekran główny z dużymi kartami. Otwórz ponownie Portfel Google, aby zastosować.</string>
-    <string name="big_cards_failed">Nie udało się zmienić stylu ekranu głównego. Sprawdź, czy usługa LSPosed jest połączona.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">Kolor tła</string>
     <string name="action_apply">Zastosuj</string>

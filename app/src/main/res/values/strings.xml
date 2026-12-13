@@ -131,12 +131,6 @@
         <item quantity="other">Restored %d designs from the backup</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">Big-card home: on</string>
-    <string name="menu_big_cards_off">Big-card home: off</string>
-    <string name="big_cards_enabled">Big-card home on. Open Google Wallet again to apply.</string>
-    <string name="big_cards_disabled">Big-card home off. Open Google Wallet again to apply.</string>
-    <string name="big_cards_failed">Could not change the home screen style. Check that the LSPosed service is connected.</string>
     <string name="about_fork_notice" translatable="false">ZetaCardNext is an unofficial modified version based on ZetaCard by hxfuxyy (github.com/hxfuxyy/ZetaCard). Changes by Jas0n1ee0315; not endorsed by hxfuxyy.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">Tile color</string>

@@ -125,12 +125,6 @@
         <item quantity="other">%d desain dipulihkan dari cadangan</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">Beranda kartu besar: aktif</string>
-    <string name="menu_big_cards_off">Beranda kartu besar: nonaktif</string>
-    <string name="big_cards_enabled">Beranda kartu besar diaktifkan. Buka lagi Google Wallet untuk menerapkan.</string>
-    <string name="big_cards_disabled">Beranda kartu besar dinonaktifkan. Buka lagi Google Wallet untuk menerapkan.</string>
-    <string name="big_cards_failed">Tidak dapat mengubah gaya layar beranda. Pastikan layanan LSPosed terhubung.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">Warna latar</string>
     <string name="action_apply">Terapkan</string>

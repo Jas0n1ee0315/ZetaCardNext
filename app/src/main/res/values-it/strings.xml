@@ -135,12 +135,6 @@
         <item quantity="other">%d grafiche ripristinate dal backup</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">Home con carte grandi: attiva</string>
-    <string name="menu_big_cards_off">Home con carte grandi: disattivata</string>
-    <string name="big_cards_enabled">Home con carte grandi attivata. Riapri Google Wallet per applicarla.</string>
-    <string name="big_cards_disabled">Home con carte grandi disattivata. Riapri Google Wallet per applicarla.</string>
-    <string name="big_cards_failed">Impossibile cambiare lo stile della schermata Home. Verifica che il servizio LSPosed sia connesso.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">Colore di sfondo</string>
     <string name="action_apply">Applica</string>

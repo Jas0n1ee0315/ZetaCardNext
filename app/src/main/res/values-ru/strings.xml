@@ -140,12 +140,6 @@
         <item quantity="other">Восстановлено %d дизайна из копии</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">Главная с большими картами: вкл.</string>
-    <string name="menu_big_cards_off">Главная с большими картами: выкл.</string>
-    <string name="big_cards_enabled">Главная с большими картами включена. Откройте Google Кошелёк снова, чтобы применить.</string>
-    <string name="big_cards_disabled">Главная с большими картами выключена. Откройте Google Кошелёк снова, чтобы применить.</string>
-    <string name="big_cards_failed">Не удалось изменить стиль главного экрана. Проверьте, что служба LSPosed подключена.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">Цвет фона</string>
     <string name="action_apply">Применить</string>

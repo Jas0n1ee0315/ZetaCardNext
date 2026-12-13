@@ -125,12 +125,6 @@
         <item quantity="other">バックアップから %d 個のデザインを復元しました</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">大きいカードのホーム：オン</string>
-    <string name="menu_big_cards_off">大きいカードのホーム：オフ</string>
-    <string name="big_cards_enabled">大きいカードのホームをオンにしました。Google ウォレットを開き直すと反映されます。</string>
-    <string name="big_cards_disabled">大きいカードのホームをオフにしました。Google ウォレットを開き直すと反映されます。</string>
-    <string name="big_cards_failed">ホーム画面のスタイルを変更できませんでした。LSPosed サービスが接続されているか確認してください。</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">背景色を変更</string>
     <string name="action_apply">適用</string>

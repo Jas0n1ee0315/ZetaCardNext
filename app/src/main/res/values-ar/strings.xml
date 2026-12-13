@@ -150,12 +150,6 @@
         <item quantity="other">تمت استعادة %d تصميم من النسخة الاحتياطية</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">الشاشة الرئيسية بالبطاقات الكبيرة: مفعّلة</string>
-    <string name="menu_big_cards_off">الشاشة الرئيسية بالبطاقات الكبيرة: متوقفة</string>
-    <string name="big_cards_enabled">تم تفعيل الشاشة الرئيسية بالبطاقات الكبيرة. افتح محفظة Google مجددًا لتطبيق التغيير.</string>
-    <string name="big_cards_disabled">تم إيقاف الشاشة الرئيسية بالبطاقات الكبيرة. افتح محفظة Google مجددًا لتطبيق التغيير.</string>
-    <string name="big_cards_failed">تعذّر تغيير نمط الشاشة الرئيسية. تأكد من اتصال خدمة LSPosed.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">لون الخلفية</string>
     <string name="action_apply">تطبيق</string>

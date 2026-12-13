@@ -55,22 +55,24 @@ class ArtRepository(private val app: Application) {
         }
     }
 
-    suspend fun importFromWallet(retryPreviews: Boolean): Int = withContext(Dispatchers.IO) {
+    suspend fun importFromWallet(retryPreviews: Boolean, presentSince: Long = 0L): Int = withContext(Dispatchers.IO) {
         if (retryPreviews) RootBridge.retryMissingStock()
-        RootBridge.importCards(app)
+        RootBridge.importCards(app, presentSince)
     }
+
+    val presenceChecked: Boolean get() = ArtStore.presenceCheckedAt(app) > 0
 
     suspend fun migrateLegacy(): LegacyMigration.Outcome = withContext(Dispatchers.IO) {
         val outcome = LegacyMigration.run(app)
-        if (outcome.copiedNow > 0) ArtStore.ids(app).forEach { ZetaApplication.syncArt(app, it) }
+        if (outcome.copiedNow > 0) ArtStore.allIds(app).forEach { ZetaApplication.syncArt(app, it) }
         outcome
     }
 
-    suspend fun scanWallet(): Boolean = withContext(Dispatchers.IO) {
+    suspend fun scanWallet(): Long = withContext(Dispatchers.IO) {
         val started = System.currentTimeMillis()
         val seen = RootBridge.scanWallet(app, WALLET_SCAN_TIMEOUT_MS)
         DiagnosticsLog.info(app, "Wallet scan ${if (seen) "saw cards" else "timed out"} after ${System.currentTimeMillis() - started} ms")
-        seen
+        if (seen) started else 0L
     }
 
     suspend fun canScanWallet(): Boolean = withContext(Dispatchers.IO) { RootShell.isAvailable() }
@@ -117,7 +119,7 @@ class ArtRepository(private val app: Application) {
         val result = DesignBackup.restore(app, uri)
         DiagnosticsLog.info(app, "Backup imported: ${result.cards} card(s), ${result.designs} design(s)")
         var synced = true
-        for (id in ArtStore.ids(app)) synced = ZetaApplication.syncArt(app, id) && synced
+        for (id in ArtStore.allIds(app)) synced = ZetaApplication.syncArt(app, id) && synced
         if (!synced) DiagnosticsLog.warning(app, "Backup restored locally; LSPosed sync pending")
         if (synced && result.designs > 0) RootBridge.restartWallet(app)
         result.copy(applied = synced)
@@ -177,7 +179,7 @@ class ArtRepository(private val app: Application) {
 
     private fun diagnosticsReport(): String {
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date())
-        val ids = ArtStore.ids(app)
+        val ids = ArtStore.allIds(app)
         return buildString {
             appendLine("ZetaCard diagnostics")
             appendLine("Generated: $timestamp")
@@ -215,7 +217,10 @@ class ArtRepository(private val app: Application) {
             )
             appendLine()
             appendLine("[Cards]")
-            appendLine("Cards: ${ids.size}, designs: ${ids.count { ArtStore.artFile(app, it).isFile }}")
+            appendLine(
+                "Cards: ${ids.size} (${ids.count { ArtStore.isHidden(app, it) }} no longer in Wallet), " +
+                    "designs: ${ids.count { ArtStore.artFile(app, it).isFile }}",
+            )
             for (id in ids) {
                 val art = ArtStore.artFile(app, id)
                 val state = when {
@@ -225,13 +230,14 @@ class ArtRepository(private val app: Application) {
                     else -> "original"
                 }
                 val preview = if (ArtStore.stockFile(app, id).isFile) "preview ok" else "no preview"
+                val presence = if (ArtStore.isHidden(app, id)) "removed from Wallet, " else ""
                 val tile = if (ArtStore.isTransit(app, id)) {
                     ", transit tile ${TileColors.format(ArtStore.tileColor(app, id)).ifEmpty { "original" }}"
                 } else {
                     ""
                 }
                 val caption = if (ArtStore.isCaptionEnabled(app, id)) "on" else "off"
-                appendLine("- ${CardIds.shortId(id)}: $state, caption $caption, $preview$tile")
+                appendLine("- ${CardIds.shortId(id)}: $presence$state, caption $caption, $preview$tile")
             }
             appendLine()
             appendLine("[Wallet hook cache]")

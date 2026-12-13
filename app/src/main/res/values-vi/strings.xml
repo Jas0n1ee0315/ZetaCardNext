@@ -125,12 +125,6 @@
         <item quantity="other">Đã khôi phục %d thiết kế từ bản sao lưu</item>
     </plurals>
 
-    <!-- [ZetaCardNext] 強制大卡片首頁 -->
-    <string name="menu_big_cards_on">Trang chủ thẻ lớn: bật</string>
-    <string name="menu_big_cards_off">Trang chủ thẻ lớn: tắt</string>
-    <string name="big_cards_enabled">Đã bật trang chủ thẻ lớn. Mở lại Google Ví để áp dụng.</string>
-    <string name="big_cards_disabled">Đã tắt trang chủ thẻ lớn. Mở lại Google Ví để áp dụng.</string>
-    <string name="big_cards_failed">Không thể đổi kiểu màn hình chính. Hãy kiểm tra dịch vụ LSPosed đã được kết nối.</string>
     <!-- [ZetaCardNext] 交通卡底色 -->
     <string name="action_tile_color">Màu nền</string>
     <string name="action_apply">Áp dụng</string>

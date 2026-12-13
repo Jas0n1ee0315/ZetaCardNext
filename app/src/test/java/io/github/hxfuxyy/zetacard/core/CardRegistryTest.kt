@@ -29,7 +29,7 @@ class CardRegistryTest {
         assertEquals(1, parsed.size)
         assertEquals(first, parsed[0].id)
         assertEquals(1, text.count { it == '\n' })
-        assertEquals(3, text.count { it == '\t' })
+        assertEquals(4, text.count { it == '\t' })
     }
 
     @Test
@@ -44,11 +44,12 @@ class CardRegistryTest {
     @Test
     fun tileColorRoundTrips() {
         val entries = listOf(
-            CardRegistry.Entry(first, "Suica", ResourceCards.source("suica_card_art"), 0xFF037515.toInt()),
+            CardRegistry.Entry(first, "Suica", ResourceCards.source("suica_card_art"), 3_000L, 0xFF037515.toInt()),
             CardRegistry.Entry(second, "Bank", "https://lh3.googleusercontent.com/two"),
         )
         val parsed = CardRegistry.parse(CardRegistry.format(entries))
         assertEquals(0xFF037515.toInt(), parsed[0].tileColor)
+        assertEquals(3_000L, parsed[0].lastSeen)
         assertEquals(TileColors.NONE, parsed[1].tileColor)
     }
 
@@ -57,6 +58,36 @@ class CardRegistryTest {
         val parsed = CardRegistry.parse("$first\tSuica\thttps://lh3.googleusercontent.com/one\n")
         assertEquals(1, parsed.size)
         assertEquals(TileColors.NONE, parsed[0].tileColor)
+        assertEquals(0L, parsed[0].lastSeen)
+    }
+
+    @Test
+    fun zetaCardNext162RowsKeepTheirTileColor() {
+        // 1.6.2-next wrote the tile color in the fourth column
+        val parsed = CardRegistry.parse("$first\tSuica\t${ResourceCards.source("suica_card_art")}\t#037515\n")
+        assertEquals(0xFF037515.toInt(), parsed[0].tileColor)
+        assertEquals(0L, parsed[0].lastSeen)
+    }
+
+    @Test
+    fun lastSeenRoundTripsAndOldRowsDefaultToUnknown() {
+        val text = CardRegistry.format(listOf(CardRegistry.Entry(first, "Card", "", 1_700_000_000_000L))) +
+            "$second\tOld\thttps://lh3.googleusercontent.com/two\n"
+        val parsed = CardRegistry.parse(text)
+        assertEquals(1_700_000_000_000L, parsed[0].lastSeen)
+        assertEquals(0L, parsed[1].lastSeen)
+        assertEquals(0L, CardRegistry.parse("$first\tCard\t\tgarbage\n")[0].lastSeen)
+    }
+
+    @Test
+    fun seenSinceKeepsOnlyCardsFromTheScan() {
+        val entries = listOf(
+            CardRegistry.Entry(first, "Current", "", 2_000L),
+            CardRegistry.Entry(second, "Removed", "", 1_000L),
+        )
+        assertEquals(setOf(first), CardRegistry.seenSince(entries, 1_500L))
+        assertEquals(setOf(first, second), CardRegistry.seenSince(entries, 1L))
+        assertTrue(CardRegistry.seenSince(listOf(CardRegistry.Entry(first, "Never", "")), 0L).isEmpty())
     }
 
     @Test

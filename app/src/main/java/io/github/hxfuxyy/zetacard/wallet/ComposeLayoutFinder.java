@@ -14,17 +14,19 @@ import java.util.Map;
 public final class ComposeLayoutFinder {
     public static final int MAX_MATCHES = 100_000;
     public static final int MAX_EQUAL_LAYOUTS = 32;
+    static final int MAX_IMAGE_DEPTH = 3;
     /**
-     * v3：URL 模型可為 imageModel 的間接子類別（26.48 起），並記錄資源圖片模型；
-     * 舊的 v2 快取會被拒絕並重新掃描
+     * [ZetaCardNext] v5：除了 ZetaCard 1.7 的欄位，另外記錄資源圖片模型（交通卡卡面）與磚塊底色類別；
+     * 其他版本的快取會被拒絕並重新掃描
      */
-    static final String CACHE_VERSION = "v4";
+    static final String CACHE_VERSION = "v5";
     private static final String LIST_SEPARATOR = ";";
 
     public static final class Layout {
         public final Class<?> urlModel;
         public final Field cardArt;
         public final Field url;
+        public final List<Field> textFields;
         public final Constructor<?> bitmapConstructor;
         public final Constructor<?> cardConstructor;
         public final Method renderer;
@@ -65,6 +67,7 @@ public final class ComposeLayoutFinder {
             this.urlModel = urlModel;
             this.cardArt = cardArt;
             this.url = url;
+            this.textFields = stringFields(urlModel);
             this.bitmapConstructor = bitmapConstructor;
             this.cardConstructor = cardConstructor;
             this.renderer = renderer;
@@ -101,6 +104,18 @@ public final class ComposeLayoutFinder {
             bitmapConstructor.setAccessible(true);
             cardConstructor.setAccessible(true);
             renderer.setAccessible(true);
+            for (Field field : textFields) field.setAccessible(true);
+        }
+
+        public String source(Object art) throws IllegalAccessException {
+            if (!urlModel.isInstance(art)) return null;
+            Object primary = url.get(art);
+            if (primary instanceof String && ((String) primary).startsWith("https://")) return (String) primary;
+            for (Field field : textFields) {
+                Object value = field.get(art);
+                if (value instanceof String && ((String) value).startsWith("https://")) return (String) value;
+            }
+            return null;
         }
 
         public String encode() {
@@ -279,7 +294,9 @@ public final class ComposeLayoutFinder {
         if (examined == 0) status = Status.NOT_FOUND;
         else if (scoring.tie || scoring.best().isEmpty() || scoring.best().size() > MAX_EQUAL_LAYOUTS) status = Status.AMBIGUOUS;
         else status = Status.FOUND;
-        List<Layout> layouts = status == Status.FOUND ? withTiles(scoring.best(), colorModels, stateCandidates) : null;
+        // [ZetaCardNext] 先補上交通卡磚塊底色資訊，再照 ZetaCard 1.7 加入同層的 URL 模型
+        List<Layout> layouts = status == Status.FOUND
+                ? withSiblingUrlModels(withTiles(scoring.best(), colorModels, stateCandidates), urlModels) : null;
         if (layouts != null) for (Layout item : layouts) item.makeAccessible();
         return new Result(status, layouts, bitmapModels.size(), urlModels.size(), stateCandidates.size(),
                 rendererCount, examined, scoring.bestScore);
@@ -340,6 +357,44 @@ public final class ComposeLayoutFinder {
                 colorConstructor, tiles);
         layout.makeAccessible();
         return layout;
+    }
+
+    static boolean descendsFrom(Class<?> type, Class<?> ancestor) {
+        Class<?> current = type.getSuperclass();
+        for (int depth = 0; current != null && depth < MAX_IMAGE_DEPTH; depth++) {
+            if (current == ancestor) return true;
+            current = current.getSuperclass();
+        }
+        return false;
+    }
+
+    private static List<Layout> withSiblingUrlModels(List<Layout> best, List<Class<?>> urlModels) {
+        List<Layout> result = new ArrayList<>(best);
+        for (Layout layout : best) {
+            Class<?> imageModel = layout.imageModel();
+            for (Class<?> urlModel : urlModels) {
+                if (result.size() >= MAX_EQUAL_LAYOUTS) return result;
+                if (urlModel == layout.urlModel || !descendsFrom(urlModel, imageModel)) continue;
+                Field url = firstInstanceField(urlModel, String.class);
+                if (url == null) continue;
+                Layout sibling = new Layout(urlModel, layout.cardArt, url, layout.bitmapConstructor,
+                        layout.cardConstructor, layout.renderer);
+                boolean known = false;
+                for (Layout existing : result) known |= existing.sameAs(sibling);
+                if (!known) result.add(sibling);
+            }
+        }
+        return result;
+    }
+
+    private static List<Field> stringFields(Class<?> type) {
+        List<Field> fields = new ArrayList<>();
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Field field : current.getDeclaredFields()) {
+                if (!Modifier.isStatic(field.getModifiers()) && field.getType() == String.class) fields.add(field);
+            }
+        }
+        return fields;
     }
 
     private static Class<?> typeFor(String name, ClassLoader loader) throws ClassNotFoundException {
@@ -576,13 +631,6 @@ public final class ComposeLayoutFinder {
             found = firstInstanceField(type, Integer.TYPE);
         }
         return found;
-    }
-
-    static boolean descendsFrom(Class<?> type, Class<?> ancestor) {
-        for (Class<?> parent = type.getSuperclass(); parent != null && parent != Object.class; parent = parent.getSuperclass()) {
-            if (parent == ancestor) return true;
-        }
-        return false;
     }
 
     private static Field firstInstanceField(Class<?> type, Class<?> fieldType) {
